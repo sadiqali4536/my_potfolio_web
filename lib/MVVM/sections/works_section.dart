@@ -350,11 +350,11 @@
 //                         child: ClipRRect(
 //                           borderRadius: BorderRadius.circular(16),
 //                           child: Image.network(
-//                             project['image'] ?? '', 
+//                             project['image'] ?? '',
 //                             fit: BoxFit.cover,
 //                             errorBuilder: (context, error, stackTrace) {
 //                               return Image.asset(
-//                                 'assets/background_gradient_image/home_color_image1.png', 
+//                                 'assets/background_gradient_image/home_color_image1.png',
 //                                 fit: BoxFit.cover,
 //                               );
 //                             },
@@ -987,9 +987,8 @@
 //         return const Color(0xFF6A1B9A);
 //     }
 //   }
-  
-// }
 
+// }
 
 // class ProjectDetailsPage extends StatelessWidget {
 //   final Map<String, dynamic> project;
@@ -1445,7 +1444,8 @@
 // }
 
 import 'package:flutter/material.dart';
-import 'package:code_way/MVVM/model/mydata.dart';
+import 'package:code_way/MVVM/model/works_data.dart';
+import 'package:code_way/MVVM/pages/work_view_page.dart';
 
 /// ---------------- Responsive Image Widget ----------------
 class ResponsiveImage extends StatelessWidget {
@@ -1484,7 +1484,10 @@ class ResponsiveImage extends StatelessWidget {
         image: DecorationImage(
           image: imageUrl.isNotEmpty
               ? NetworkImage(imageUrl)
-              : const AssetImage('assets/background_gradient_image/skill_backround.png') as ImageProvider,
+              : const AssetImage(
+                      'assets/background_gradient_image/skill_backround.png',
+                    )
+                    as ImageProvider,
           fit: BoxFit.contain, // keeps image fully visible
         ),
       ),
@@ -1501,19 +1504,14 @@ class WorksSection extends StatefulWidget {
 }
 
 class _WorksSectionState extends State<WorksSection> {
-  bool isLoading = true;
-
   @override
   void initState() {
     super.initState();
-    Mydata.fetchData().then((_) {
-      if (mounted) setState(() => isLoading = false);
-    });
   }
 
   @override
   Widget build(BuildContext context) {
-    if (isLoading || Mydata.projects.isEmpty) {
+    if (WorksData.project.isEmpty) {
       return const SizedBox.shrink();
     }
 
@@ -1538,20 +1536,125 @@ class _WorksSectionState extends State<WorksSection> {
       cardWidth = (width - 120) / 4;
     }
 
+    // Show only first 6 projects
+    final displayProjects = WorksData.project.take(6).toList();
+    final hasMore = WorksData.project.length > 6;
+
     return Container(
       color: Colors.white,
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 40),
+      padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 20),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          const Text(
-            'Recent Works',
-            style: TextStyle(
-              fontSize: 36,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF1A1A2E),
-            ),
-          ),
+          // Header with title and View All button - Responsive
+          width < 600
+              ? Column(
+                  children: [
+                    const Text(
+                      'Recent Works',
+                      style: TextStyle(
+                        fontSize: 32,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF1A1A2E),
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    if (hasMore) ...[
+                      const SizedBox(height: 16),
+                      ElevatedButton.icon(
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const WorkViewPage(),
+                            ),
+                          );
+                        },
+                        icon: const Icon(Icons.grid_view, size: 18),
+                        label: Text(
+                          'View All (${WorksData.project.length})',
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF1A1A2E),
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 24,
+                            vertical: 12,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          elevation: 4,
+                        ),
+                      ),
+                    ],
+                  ],
+                )
+              : SizedBox(
+                  width: double.infinity,
+                  height: 60,
+                  child: Stack(
+                    children: [
+                      // Button positioned on the left
+                      if (hasMore)
+                        Positioned(
+                          right: 0,
+                          top: 0,
+                          bottom: 0,
+                          child: Align(
+                            alignment: Alignment.centerRight,
+                            child: ElevatedButton.icon(
+                              onPressed: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => const WorkViewPage(),
+                                  ),
+                                );
+                              },
+                              icon: const Icon(Icons.grid_view, size: 18),
+                              label: Text(
+                                'View All (${WorksData.project.length})',
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFF1A1A2E),
+                                foregroundColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 24,
+                                  vertical: 12,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                elevation: 4,
+                              ),
+                            ),
+                          ),
+                        ),
+                      // Centered title
+                      Center(
+                        child: Text(
+                          'Recent Works',
+                          style: TextStyle(
+                            fontSize: width < 1024 ? 32 : 40,
+                            fontWeight: FontWeight.bold,
+                            color: const Color(0xFF1A1A2E),
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
           const SizedBox(height: 8),
           const Text(
             'Recent work showcasing our expertise',
@@ -1563,11 +1666,11 @@ class _WorksSectionState extends State<WorksSection> {
               spacing: 24,
               runSpacing: 24,
               alignment: WrapAlignment.center,
-              children: Mydata.projects
-                  .map((project) => WorksCard(
-                        project: project,
-                        width: cardWidth,
-                      ))
+              children: displayProjects
+                  .map(
+                    (project) =>
+                        WorksCard(project: project.toMap(), width: cardWidth),
+                  )
                   .toList(),
             ),
           ),
@@ -1602,10 +1705,14 @@ class _WorksCardState extends State<WorksCard>
       vsync: this,
       duration: const Duration(milliseconds: 200),
     );
-    _scaleAnimation = Tween<double>(begin: 1.0, end: 1.02)
-        .animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
-    _elevationAnimation = Tween<double>(begin: 4.0, end: 12.0)
-        .animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
+    _scaleAnimation = Tween<double>(
+      begin: 1.0,
+      end: 1.02,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
+    _elevationAnimation = Tween<double>(
+      begin: 4.0,
+      end: 12.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
   }
 
   @override
@@ -1617,8 +1724,10 @@ class _WorksCardState extends State<WorksCard>
   void _onHover(bool hover) {
     setState(() {
       isHovered = hover;
-      if (hover) _controller.forward();
-      else _controller.reverse();
+      if (hover)
+        _controller.forward();
+      else
+        _controller.reverse();
     });
   }
 
@@ -1696,24 +1805,29 @@ class _WorksCardState extends State<WorksCard>
                             children: List<Widget>.from(
                               ((widget.project['tech'] ?? []) as List<dynamic>)
                                   .map((tech) {
-                                final techStr = tech.toString();
-                                return Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 12, vertical: 6),
-                                  decoration: BoxDecoration(
-                                    color: _getTechColor(techStr),
-                                    borderRadius: BorderRadius.circular(9999),
-                                  ),
-                                  child: Text(
-                                    techStr,
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w500,
-                                      color: _getTechTextColor(techStr),
-                                    ),
-                                  ),
-                                );
-                              }).toList(),
+                                    final techStr = tech.toString();
+                                    return Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 12,
+                                        vertical: 6,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: _getTechColor(techStr),
+                                        borderRadius: BorderRadius.circular(
+                                          9999,
+                                        ),
+                                      ),
+                                      child: Text(
+                                        techStr,
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w500,
+                                          color: _getTechTextColor(techStr),
+                                        ),
+                                      ),
+                                    );
+                                  })
+                                  .toList(),
                             ),
                           ),
                         ],
@@ -1780,8 +1894,11 @@ class ProjectDetailsPage extends StatelessWidget {
     return _buildBaseLayout(context, horizontalPadding: 120);
   }
 
-  Widget _buildBaseLayout(BuildContext context,
-      {bool isMobile = false, double horizontalPadding = 20}) {
+  Widget _buildBaseLayout(
+    BuildContext context, {
+    bool isMobile = false,
+    double horizontalPadding = 20,
+  }) {
     final features = ((project['features'] ?? []) as List<dynamic>)
         .map((f) => f.toString())
         .toList();
@@ -1826,8 +1943,9 @@ class ProjectDetailsPage extends StatelessWidget {
                 children: [
                   const SizedBox(height: 30),
                   Padding(
-                    padding:
-                        EdgeInsets.symmetric(horizontal: horizontalPadding),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: horizontalPadding,
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -1835,7 +1953,8 @@ class ProjectDetailsPage extends StatelessWidget {
                         const SizedBox(height: 30),
                         _buildTechStackSection(),
                         const SizedBox(height: 30),
-                        if (features.isNotEmpty) _buildFeaturesSection(features),
+                        if (features.isNotEmpty)
+                          _buildFeaturesSection(features),
                         const SizedBox(height: 30),
                         if (gallery.isNotEmpty) _buildGallerySection(gallery),
                         const SizedBox(height: 40),
@@ -1845,7 +1964,7 @@ class ProjectDetailsPage extends StatelessWidget {
                             icon: const Icon(Icons.arrow_back),
                             label: const Text('Back to Projects'),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor:  Colors.blue,
+                              backgroundColor: Colors.blue,
                               foregroundColor: Colors.white,
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 32,
@@ -1949,8 +2068,10 @@ class ProjectDetailsPage extends StatelessWidget {
               ((project['tech'] ?? []) as List<dynamic>).map((tech) {
                 final techStr = tech.toString();
                 return Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: _getTechColor(techStr),
                     borderRadius: BorderRadius.circular(99999),

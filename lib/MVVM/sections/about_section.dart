@@ -82,7 +82,6 @@ class _AboutSectionState extends State<AboutSection> {
   }
 }
 
-
 class _Mobile_About extends StatelessWidget {
   final Future<void> Function()? sendEmail;
   final Future<void> Function()? makePhoneCall;
@@ -1104,9 +1103,7 @@ class _LargeDesktop_About extends StatelessWidget {
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(20),
                         image: DecorationImage(
-                          image: AssetImage(
-                            Mydata.profileImage,
-                          ),
+                          image: AssetImage(Mydata.profileImage),
                           fit: BoxFit.cover,
                         ),
                       ),

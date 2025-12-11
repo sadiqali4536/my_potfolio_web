@@ -134,7 +134,6 @@
 //         }
 //       ];
 
-
 //         // ---------- Admin Links ----------
 //         final links = data['links'] ?? {};
 //         whatsappLink = links['whatsapp'] ?? '';
@@ -163,8 +162,6 @@
 //     }
 //   }
 // }
-
-
 
 import 'dart:convert';
 import 'dart:math';
@@ -237,38 +234,38 @@ class Mydata {
         resumeLink = myData['resume link (github)']?.toString() ?? '';
 
         // ---------- Projects ----------
-        final List<dynamic> projectList = data['my project list'] ?? [];
+        // final List<dynamic> projectList = data['my project list'] ?? [];
 
-        List<String> parseArray(dynamic value) {
-          if (value == null) return [];
-          if (value is List) return List<String>.from(value);
-          if (value is String) {
-            try {
-              return List<String>.from(jsonDecode(value));
-            } catch (_) {
-              return value
-                  .replaceAll('[', '')
-                  .replaceAll(']', '')
-                  .split(',')
-                  .map((e) => e.trim().replaceAll('"', ''))
-                  .toList();
-            }
-          }
-          return [];
-        }
+        // List<String> parseArray(dynamic value) {
+        //   if (value == null) return [];
+        //   if (value is List) return List<String>.from(value);
+        //   if (value is String) {
+        //     try {
+        //       return List<String>.from(jsonDecode(value));
+        //     } catch (_) {
+        //       return value
+        //           .replaceAll('[', '')
+        //           .replaceAll(']', '')
+        //           .split(',')
+        //           .map((e) => e.trim().replaceAll('"', ''))
+        //           .toList();
+        //     }
+        //   }
+        //   return [];
+        // }
 
-        projects = projectList.map<Map<String, dynamic>>((project) {
-          return {
-            'title': project['title'] ?? '',
-            'description': project['description'] ?? '',
-            'image': (project['image'] ?? '').toString(),
-            'tech': parseArray(project['tech']),
-            'features': parseArray(project['features']),
-            'gallery': parseArray(project['gallery']),
-            'color': _getRandomColor(),
-            'accentColor': _getRandomAccentColor(),
-          };
-        }).toList();
+        // projects = projectList.map<Map<String, dynamic>>((project) {
+        //   return {
+        //     'title': project['title'] ?? '',
+        //     'description': project['description'] ?? '',
+        //     'image': (project['image'] ?? '').toString(),
+        //     'tech': parseArray(project['tech']),
+        //     'features': parseArray(project['features']),
+        //     'gallery': parseArray(project['gallery']),
+        //     'color': _getRandomColor(),
+        //     'accentColor': _getRandomAccentColor(),
+        //   };
+        // }).toList();
 
         // ---------- Clients ----------
         final clientData = data['clients'] ?? {};
@@ -298,7 +295,7 @@ class Mydata {
                   'satisfaction points': satisfactionPoints,
                   'support': support,
                   'color': _getRandomColor(),
-                }
+                },
               ];
 
         // ---------- Admin Links ----------
@@ -327,11 +324,7 @@ class Mydata {
       final response = await http.post(
         Uri.parse(apiUrl),
         headers: {"Content-Type": "application/json"},
-        body: jsonEncode({
-          "name": name,
-          "email": email,
-          "project": project,
-        }),
+        body: jsonEncode({"name": name, "email": email, "project": project}),
       );
 
       debugPrint("📤 Sending form: $name | $email | $project");
@@ -365,4 +358,3 @@ class Mydata {
     }
   }
 }
-

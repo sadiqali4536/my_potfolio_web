@@ -1,5 +1,3 @@
-
-
 // import 'package:code_way/MVVM/sections/about_section.dart';
 // import 'package:code_way/MVVM/sections/clients_section.dart';
 // import 'package:code_way/MVVM/sections/contact_section.dart';
@@ -177,7 +175,6 @@
 //     );
 //   }
 // }
-
 
 // import 'package:code_way/MVVM/sections/about_section.dart';
 // import 'package:code_way/MVVM/sections/clients_section.dart';
@@ -366,9 +363,6 @@
 //   }
 // }
 
-
-
-
 import 'package:code_way/MVVM/sections/about_section.dart';
 import 'package:code_way/MVVM/sections/clients_section.dart';
 import 'package:code_way/MVVM/sections/contact_section.dart';
@@ -404,7 +398,7 @@ class _HomePageState extends State<HomePage> {
   String activeSection = 'Home';
   late Map<String, GlobalKey> sectionKeys;
 
-  bool hasWorks = false; 
+  bool hasWorks = false;
   bool isLoading = true;
 
   @override
@@ -487,17 +481,15 @@ class _HomePageState extends State<HomePage> {
     // }
 
     if (isLoading) {
-  return Scaffold(
-    body: Container(
-      color: Colors.white, // white background while loading
-      width: double.infinity,
-      height: double.infinity,
-      child: const Center(
-        child: CodewayLoadingScreen(), // <-- your custom Flutter loader widget
-      ),
-    ),
-  );
-}
+      return Scaffold(
+        body: Container(
+          color: Colors.white,
+          width: double.infinity,
+          height: double.infinity,
+          child: const Center(child: CodewayLoadingScreen()),
+        ),
+      );
+    }
 
     return Scaffold(
       body: SafeArea(
@@ -524,11 +516,12 @@ class _HomePageState extends State<HomePage> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Container(
-                      key: homeKey, 
+                      key: homeKey,
                       child: HomeSection(
                         LetsBuildTogether: () => _scrollToSection("Contact"),
-                        onViewWorkPressed:() => _scrollToSection('Works')
-                      )),
+                        onViewWorkPressed: () => _scrollToSection('Works'),
+                      ),
+                    ),
                     Container(
                       key: aboutKey,
                       color: Colors.white,
@@ -539,25 +532,18 @@ class _HomePageState extends State<HomePage> {
                       color: const Color.fromARGB(156, 252, 252, 252),
                       child: const ServicesSection(),
                     ),
-                    if (hasWorks)
-                      Container(
-                        key: worksKey,
-                        color: Colors.white,
-                        child: const WorksSection(),
-                      ),
+                    Container(
+                      key: worksKey,
+                      color: Colors.white,
+                      child: const WorksSection(),
+                    ),
                     Container(
                       key: clientsKey,
                       color: Colors.white,
-                      child:  ClientsSection(),
+                      child: ClientsSection(),
                     ),
-                    Container(
-                      key: skillKey,
-                      child: const SkillSection(),
-                    ),
-                    Container(
-                      key: contactKey,
-                      child: const ContactSection(),
-                    ),
+                    Container(key: skillKey, child: const SkillSection()),
+                    Container(key: contactKey, child: const ContactSection()),
                     Container(
                       key: footerKey,
                       color: const Color(0xFF1F1F1F),
