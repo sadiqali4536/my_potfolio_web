@@ -1,0 +1,99 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.admin == true;
+    }
+
+    function isValidEmail(email) {
+      return email is string
+        && email.size() >= 5
+        && email.size() <= 180
+        && email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+    }
+
+    // Single-doc public sections (portfolio, settings)
+    match /portfolio/{docId} {
+      allow read: if isAdmin() || resource == null || resource.data.isVisible == true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /settings/{docId} {
+      allow read: if isAdmin() || resource == null || resource.data.isVisible == true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // List-based public portfolio collections
+    match /projects/{projectId} {
+      allow read: if isAdmin() || resource.data.isVisible == true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /skills/{skillId} {
+      allow read: if isAdmin() || resource.data.isVisible == true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /services/{serviceId} {
+      allow read: if isAdmin() || resource.data.isVisible == true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /clients/{clientId} {
+      allow read: if isAdmin() || resource.data.isVisible == true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /highlights/{highlightId} {
+      allow read: if isAdmin() || resource.data.isVisible == true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /social_links/{linkId} {
+      allow read: if isAdmin() || resource.data.isVisible == true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Contact form inquiries: public create-only with strict validation; admin-only read/update/delete
+    match /inquiries/{inquiryId} {
+      allow create: if request.resource.data.keys().hasAll([
+            'name', 'email', 'project', 'isRead', 'isReplied', 'createdAt'
+          ])
+        && request.resource.data.keys().hasOnly([
+            'name', 'email', 'project', 'isRead', 'isReplied', 'createdAt', 'repliedAt'
+          ])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 1
+        && request.resource.data.name.size() <= 120
+        && isValidEmail(request.resource.data.email)
+        && request.resource.data.project is string
+        && request.resource.data.project.size() >= 1
+        && request.resource.data.project.size() <= 4000
+        && request.resource.data.isRead == false
+        && request.resource.data.isReplied == false
+        && request.resource.data.createdAt == request.time;
+
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Non-secret admin metadata: admin-only access
+    match /admins/{adminId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Failed ImageKit cleanup retry log: admin-only access
+    match /failed_media_cleanups/{docId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Deny all other collections by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

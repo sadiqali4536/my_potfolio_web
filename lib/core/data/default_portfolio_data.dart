@@ -1,0 +1,480 @@
+import 'package:code_way/core/models/client_model.dart';
+import 'package:code_way/core/models/highlight_model.dart';
+import 'package:code_way/core/models/portfolio_profile_model.dart';
+import 'package:code_way/core/models/service_model.dart';
+import 'package:code_way/core/models/site_settings_model.dart';
+import 'package:code_way/core/models/skill_model.dart';
+import 'package:code_way/core/models/social_link_model.dart';
+
+/// Verified static fallback & initial seed data migrated from the existing
+/// Flutter source code and verified Google Apps Script snapshot.
+class DefaultPortfolioData {
+  static const PortfolioProfileModel profile = PortfolioProfileModel(
+    fullName: 'Sadiq Ali N.M',
+    designation: 'Flutter Developer',
+    professionalTitle: 'Flutter Developer | Mobile Application Developer',
+    heroHeadline: 'Building the Future of Apps with Full-Stack Innovation.',
+    heroSubtitle:
+        'Flutter Developer specializing in Android and iOS application development.',
+    aboutBiography:
+        "I'm Sadiqali N.M, a Flutter Developer with 1.6 years of professional experience building "
+        'and maintaining cross-platform mobile applications for Android and iOS. I have contributed to '
+        '65+ mobile application projects, working with Flutter, Dart, REST APIs, Firebase, GetX, BLoC, '
+        'and third-party integrations. I focus on developing reliable, scalable, and user-friendly mobile applications.',
+    focusStatement:
+        '"Flutter Developer | Mobile Application Developer focused on building reliable, scalable, and user-friendly mobile applications."',
+    experienceYears: '1.6',
+    location: 'India',
+    emailAddress: 'sadiqli46221@gmail.com',
+    phoneNumber: '9207564536',
+    resumeUrl:
+        'https://github.com/sadiqali4536/my-portfolio/raw/main/Desktop/SADIQALI_Flutter_BSc%C2%A0CS.pdf',
+    fallbackProfileAsset: 'assets/images/Sadiq_Ali_Business_Profile.png',
+    isVisible: true,
+  );
+
+  static const SiteSettingsModel settings = SiteSettingsModel(
+    footerTagline:
+        'Flutter Developer | Building Cross-Platform Mobile Applications',
+    footerDescription: '',
+    copyrightText: '© 2026 Sadiqali N.M All Rights Reserved.',
+    copyrightYear: '2026',
+    showSocialLinks: true,
+    isVisible: true,
+  );
+
+  static const List<HighlightModel> highlights = [
+    HighlightModel(
+      id: 'highlight_apps',
+      title: 'Mobile App Contributions',
+      value: '65+',
+      description: 'Contributed to 65+ mobile application projects',
+      iconKey: 'apps',
+      colorHex: 0xFFFFC107,
+      sortOrder: 1,
+      isVisible: true,
+    ),
+    HighlightModel(
+      id: 'highlight_exp',
+      title: 'Professional Experience',
+      value: '1.6 yrs',
+      description: '1.6 years of professional Flutter & Dart experience',
+      iconKey: 'work',
+      colorHex: 0xFF2196F3,
+      sortOrder: 2,
+      isVisible: true,
+    ),
+    HighlightModel(
+      id: 'highlight_platforms',
+      title: 'Cross-Platform Focus',
+      value: 'Android & iOS',
+      description: 'Android and iOS development, deployment and maintenance',
+      iconKey: 'devices',
+      colorHex: 0xFF4CAF50,
+      sortOrder: 3,
+      isVisible: true,
+    ),
+  ];
+
+  static const List<SkillModel> skills = [
+    SkillModel(
+      id: 'skill_flutter',
+      name: 'Flutter',
+      category: 'Framework',
+      iconKey: 'flutter',
+      assetPath: 'assets/images/flutter-logo.png',
+      sortOrder: 1,
+    ),
+    SkillModel(
+      id: 'skill_dart',
+      name: 'Dart',
+      category: 'Language',
+      iconKey: 'dart',
+      assetPath: 'assets/images/Dart.png',
+      sortOrder: 2,
+    ),
+    SkillModel(
+      id: 'skill_getx',
+      name: 'GetX',
+      category: 'State Management',
+      iconKey: 'getx',
+      sortOrder: 3,
+    ),
+    SkillModel(
+      id: 'skill_bloc',
+      name: 'BLoC',
+      category: 'State Management',
+      iconKey: 'bloc',
+      assetPath: 'assets/images/bloc.png',
+      sortOrder: 4,
+    ),
+    SkillModel(
+      id: 'skill_rest_api',
+      name: 'REST API Integration',
+      category: 'Backend & APIs',
+      iconKey: 'rest api integration',
+      assetPath: 'assets/images/Api.png',
+      sortOrder: 5,
+    ),
+    SkillModel(
+      id: 'skill_firebase',
+      name: 'Firebase',
+      category: 'Backend & APIs',
+      iconKey: 'firebase',
+      assetPath: 'assets/images/Firebase.png',
+      sortOrder: 6,
+    ),
+    SkillModel(
+      id: 'skill_razorpay',
+      name: 'Razorpay',
+      category: 'Integrations',
+      iconKey: 'razorpay',
+      sortOrder: 7,
+    ),
+    SkillModel(
+      id: 'skill_zoom',
+      name: 'Zoom SDK',
+      category: 'Integrations',
+      iconKey: 'zoom sdk',
+      sortOrder: 8,
+    ),
+    SkillModel(
+      id: 'skill_vimeo',
+      name: 'Vimeo Integration',
+      category: 'Integrations',
+      iconKey: 'vimeo integration',
+      sortOrder: 9,
+    ),
+    SkillModel(
+      id: 'skill_git',
+      name: 'Git',
+      category: 'Tools',
+      iconKey: 'git',
+      assetPath: 'assets/images/Git_icon.png',
+      sortOrder: 10,
+    ),
+    SkillModel(
+      id: 'skill_github',
+      name: 'GitHub',
+      category: 'Tools',
+      iconKey: 'github',
+      assetPath: 'assets/images/GitHub.png',
+      sortOrder: 11,
+    ),
+    SkillModel(
+      id: 'skill_android',
+      name: 'Android',
+      category: 'Platforms',
+      iconKey: 'android',
+      sortOrder: 12,
+    ),
+    SkillModel(
+      id: 'skill_ios',
+      name: 'iOS',
+      category: 'Platforms',
+      iconKey: 'ios',
+      sortOrder: 13,
+    ),
+    SkillModel(
+      id: 'skill_push',
+      name: 'Push Notifications',
+      category: 'Integrations',
+      iconKey: 'push notifications',
+      sortOrder: 14,
+    ),
+    SkillModel(
+      id: 'skill_play_store',
+      name: 'Play Store Deployment',
+      category: 'Deployment',
+      iconKey: 'play store deployment',
+      sortOrder: 15,
+    ),
+    SkillModel(
+      id: 'skill_app_store',
+      name: 'App Store Deployment',
+      category: 'Deployment',
+      iconKey: 'app store deployment',
+      sortOrder: 16,
+    ),
+  ];
+
+  static const List<ServiceModel> services = [
+    ServiceModel(
+      id: 'service_mobile',
+      title: 'Mobile App Development',
+      shortDescription: 'Flutter — iOS & Android cross-platform solutions',
+      fullDescription: 'Flutter — iOS & Android cross-platform solutions',
+      iconKey: 'phone_android',
+      bgColorHex: 0xFFE8F3FF,
+      iconColorHex: 0xFF007BFF,
+      features: [
+        'Cross-platform development with Flutter',
+        'Native iOS and Android app development',
+        'App Store and Google Play deployment',
+        'Push notifications integration',
+        'Offline functionality and data sync',
+        'Payment gateway integration',
+        'Social media authentication',
+        'Real-time updates and messaging',
+      ],
+      sortOrder: 1,
+    ),
+    ServiceModel(
+      id: 'service_web',
+      title: 'Web App Development',
+      shortDescription: 'Flutter Web, Node.js, Firebase integration',
+      fullDescription: 'Flutter Web, Node.js, Firebase integration',
+      iconKey: 'web',
+      bgColorHex: 0xFFE9F9F0,
+      iconColorHex: 0xFF00C853,
+      features: [
+        'Responsive web applications',
+        'Progressive Web Apps (PWA)',
+        'Single Page Applications (SPA)',
+        'Server-side rendering (SSR)',
+        'Firebase and cloud integration',
+        'RESTful API development',
+        'Database design and optimization',
+        'SEO optimization',
+      ],
+      sortOrder: 2,
+    ),
+    ServiceModel(
+      id: 'service_desktop',
+      title: 'Desktop Applications',
+      shortDescription: 'Windows, macOS, Linux native apps',
+      fullDescription: 'Windows, macOS, Linux native apps',
+      iconKey: 'desktop_mac_outlined',
+      bgColorHex: 0xFFF3E8FF,
+      iconColorHex: 0xFF8E24AA,
+      features: [
+        'Cross-platform desktop apps',
+        'Windows native applications',
+        'macOS native applications',
+        'Linux compatible software',
+        'System tray integration',
+        'File system operations',
+        'Hardware integration',
+        'Auto-update functionality',
+      ],
+      sortOrder: 3,
+    ),
+    ServiceModel(
+      id: 'service_uiux',
+      title: 'UI/UX Design',
+      shortDescription: 'Modern, user-centered design solutions',
+      fullDescription: 'Modern, user-centered design solutions',
+      iconKey: 'brush',
+      bgColorHex: 0xFFFFF3E0,
+      iconColorHex: 0xFFFF9800,
+      features: [
+        'User research and analysis',
+        'Wireframing and prototyping',
+        'Interactive mockups',
+        'Design system creation',
+        'Responsive design',
+        'Accessibility compliance',
+        'Usability testing',
+        'Brand identity design',
+      ],
+      sortOrder: 4,
+    ),
+    ServiceModel(
+      id: 'service_api',
+      title: 'API & Backend',
+      shortDescription: 'FastAPI, Firebase, REST API integration',
+      fullDescription: 'FastAPI, Firebase, REST API integration',
+      iconKey: 'cloud',
+      bgColorHex: 0xFFE3F2FD,
+      iconColorHex: 0xFF2196F3,
+      features: [
+        'RESTful API development',
+        'GraphQL API implementation',
+        'Firebase backend services',
+        'Database architecture',
+        'Authentication and authorization',
+        'API documentation',
+        'Performance optimization',
+        'Cloud deployment (AWS, GCP, Azure)',
+      ],
+      sortOrder: 5,
+    ),
+    ServiceModel(
+      id: 'service_custom',
+      title: 'Custom Solutions',
+      shortDescription: 'Tailored business software development',
+      fullDescription: 'Tailored business software development',
+      iconKey: 'settings_suggest',
+      bgColorHex: 0xFFE8F5E9,
+      iconColorHex: 0xFF4CAF50,
+      features: [
+        'Custom business applications',
+        'Enterprise software solutions',
+        'Legacy system modernization',
+        'Third-party integrations',
+        'Workflow automation',
+        'Data migration services',
+        'Consulting and strategy',
+        'Ongoing maintenance and support',
+      ],
+      sortOrder: 6,
+    ),
+  ];
+
+  static const List<ClientModel> clients = [
+    ClientModel(
+      id: 'client_career_maker',
+      name: 'Career Maker',
+      assetPath: 'assets/client_logs/CAREER_MAKER.png',
+      sortOrder: 1,
+    ),
+    ClientModel(
+      id: 'client_edbebo',
+      name: 'EDBEBO',
+      assetPath: 'assets/client_logs/EDBEBO.png',
+      sortOrder: 2,
+    ),
+    ClientModel(
+      id: 'client_eduthalim',
+      name: 'Eduthalim',
+      assetPath: 'assets/client_logs/EDUTHALIM.png',
+      sortOrder: 3,
+    ),
+    ClientModel(
+      id: 'client_expertz360',
+      name: 'EXPERTZ 360',
+      assetPath: 'assets/client_logs/EXPERTZ360.png',
+      sortOrder: 4,
+    ),
+    ClientModel(
+      id: 'client_finzcom',
+      name: 'FINZCOM',
+      assetPath: 'assets/client_logs/FINZCOM.png',
+      sortOrder: 5,
+    ),
+    ClientModel(
+      id: 'client_gec',
+      name: 'Global Education campus',
+      assetPath: 'assets/client_logs/GEC.png',
+      sortOrder: 6,
+    ),
+    ClientModel(
+      id: 'client_grace',
+      name: 'grace',
+      assetPath: 'assets/client_logs/GRACE.png',
+      sortOrder: 7,
+    ),
+    ClientModel(
+      id: 'client_grow_lern',
+      name: 'GROW LERN',
+      assetPath: 'assets/client_logs/GROW_LERN.png',
+      sortOrder: 8,
+    ),
+    ClientModel(
+      id: 'client_my_exam_winner',
+      name: 'MY EXAM WINNER',
+      assetPath: 'assets/client_logs/MY_EXAM_WINNER.png',
+      sortOrder: 9,
+    ),
+    ClientModel(
+      id: 'client_parambadan',
+      name: 'PARAMBADAN',
+      assetPath: 'assets/client_logs/PARAMBADAN.png',
+      sortOrder: 10,
+    ),
+    ClientModel(
+      id: 'client_phoenix',
+      name: 'PHOENIX',
+      assetPath: 'assets/client_logs/PHOENIX.png',
+      sortOrder: 11,
+    ),
+    ClientModel(
+      id: 'client_plus_point',
+      name: 'PLUS POINT',
+      assetPath: 'assets/client_logs/PLUS_POINT.png',
+      sortOrder: 12,
+    ),
+    ClientModel(
+      id: 'client_renewed',
+      name: 'RENEWED',
+      assetPath: 'assets/client_logs/RENEWED.png',
+      sortOrder: 13,
+    ),
+    ClientModel(
+      id: 'client_skil_versity',
+      name: 'SKIL VERSITY',
+      assetPath: 'assets/client_logs/SKIL_VERSITY.png',
+      sortOrder: 14,
+    ),
+    ClientModel(
+      id: 'client_skillage',
+      name: 'SKILLAGE',
+      assetPath: 'assets/client_logs/SKILLAGE.png',
+      sortOrder: 15,
+    ),
+    ClientModel(
+      id: 'client_skyil',
+      name: 'SKYIL',
+      assetPath: 'assets/client_logs/SKYIL.png',
+      sortOrder: 16,
+    ),
+    ClientModel(
+      id: 'client_teachers_academy',
+      name: 'TECHERS ACADEMY',
+      assetPath: 'assets/client_logs/TECHERS_ACADEMY.png',
+      sortOrder: 17,
+    ),
+    ClientModel(
+      id: 'client_tuitonline',
+      name: 'TUITONLINE',
+      assetPath: 'assets/client_logs/TUITONLINE.png',
+      sortOrder: 18,
+    ),
+    ClientModel(
+      id: 'client_upgrade_psc',
+      name: 'UPGRADE PSC',
+      assetPath: 'assets/client_logs/UPGRADE_PSC.png',
+      sortOrder: 19,
+    ),
+  ];
+
+  static const List<SocialLinkModel> socialLinks = [
+    SocialLinkModel(
+      id: 'social_github',
+      platform: 'github',
+      label: 'GitHub',
+      url: 'https://github.com/sadiqali4536/',
+      iconKey: 'github',
+      assetPath: 'assets/images/GitHub.png',
+      sortOrder: 1,
+    ),
+    SocialLinkModel(
+      id: 'social_linkedin',
+      platform: 'linkedin',
+      label: 'LinkedIn',
+      url: 'https://www.linkedin.com/in/sadiqali-nm-86aa68315/',
+      iconKey: 'linkedin',
+      assetPath: 'assets/images/linkdin_icon.png',
+      sortOrder: 2,
+    ),
+    SocialLinkModel(
+      id: 'social_instagram',
+      platform: 'instagram',
+      label: 'Instagram',
+      url: 'https://www.instagram.com/__saaadiq__/',
+      iconKey: 'instagram',
+      assetPath: 'assets/images/instagram_icon.png',
+      sortOrder: 3,
+    ),
+    SocialLinkModel(
+      id: 'social_whatsapp',
+      platform: 'whatsapp',
+      label: 'WhatsApp',
+      url:
+          'https://api.whatsapp.com/send?phone=919207564536&text=&app_absent=0',
+      iconKey: 'whatsapp',
+      assetPath: 'assets/images/whatsapp.png',
+      sortOrder: 4,
+    ),
+  ];
+}

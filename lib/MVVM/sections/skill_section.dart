@@ -1,31 +1,22 @@
-
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-
-/// ---------- DATA LIST ----------
-final List<Map<String, dynamic>> skills = [
-  {'name': 'Flutter', 'image': 'assets/images/flutter-logo.png', 'useImage': true},
-  {'name': 'Dart', 'image': 'assets/images/Dart.png', 'useImage': true},
-  {'name': 'Figma', 'image': 'assets/images/figma.png', 'useImage': true},
-  {'name': 'GitHub', 'image': 'assets/images/GitHub.png', 'useImage': true},
-  {'name': 'Firebase', 'image': 'assets/images/Firebase.png', 'useImage': true},
-  {'name': 'MySQL', 'image': '', 'useImage': false},
-  {'name': 'BLoC', 'image': 'assets/images/bloc.png', 'useImage': true},
-  {'name': 'State Management', 'image': '', 'useImage': false},
-  {'name': 'HTML', 'image': 'assets/images/html-5.png', 'useImage': true},
-  {'name': 'C', 'image': 'assets/images/c-.png', 'useImage': true},
-  {'name': 'Arduino IDE', 'image': 'assets/images/arduino.png', 'useImage': true},
-  {'name': 'Authentication', 'image': '', 'useImage': false},
-  {'name': 'API', 'image': 'assets/images/Api.png', 'useImage': true},
-];
+import 'package:code_way/core/data/default_portfolio_data.dart';
+import 'package:code_way/core/models/skill_model.dart';
 
 /// ---------- MAIN RESPONSIVE WIDGET ----------
 class SkillSection extends StatelessWidget {
-  const SkillSection({super.key});
+  final List<SkillModel> skills;
+
+  const SkillSection({
+    super.key,
+    this.skills = DefaultPortfolioData.skills,
+  });
 
   @override
   Widget build(BuildContext context) {
+    if (skills.isEmpty) return const SizedBox.shrink();
+
     final width = MediaQuery.of(context).size.width;
     final height = MediaQuery.of(context).size.height;
 
@@ -84,9 +75,10 @@ class SkillSection extends StatelessWidget {
               runSpacing: runSpacing,
               children: skills.map((s) {
                 return _SkillBadge(
-                  title: s['name'],
-                  imagePath: s['image'],
-                  useImage: s['useImage'],
+                  title: s.name,
+                  iconUrl: s.iconFile.downloadUrl,
+                  imagePath: s.assetPath,
+                  iconKey: s.iconKey,
                   horizontal: horizontal,
                   vertical: vertical,
                 );
@@ -141,16 +133,17 @@ Widget _titleSection({required double fontSize, required double subFont}) {
 /// ---------- BADGE WIDGET ----------
 class _SkillBadge extends StatelessWidget {
   final String title;
-  final String? imagePath;
-  final bool useImage;
+  final String iconUrl;
+  final String imagePath;
+  final String iconKey;
   final double horizontal;
   final double vertical;
 
   const _SkillBadge({
     required this.title,
-    this.imagePath,
-    this.useImage = false,
-    super.key,
+    this.iconUrl = '',
+    this.imagePath = '',
+    this.iconKey = '',
     required this.horizontal,
     required this.vertical,
   });
@@ -158,18 +151,26 @@ class _SkillBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget leading;
+    final fallbackIcon = _getSkillIcon(iconKey.isNotEmpty ? iconKey : title);
 
-    if (useImage && imagePath != null && imagePath!.isNotEmpty) {
-      leading = Image.asset(
-        imagePath!,
+    if (iconUrl.isNotEmpty) {
+      leading = Image.network(
+        iconUrl,
         width: 22,
         height: 22,
         errorBuilder: (context, error, stackTrace) =>
-            const Icon(Icons.error, color: Colors.red, size: 22),
+            Icon(fallbackIcon.key, color: fallbackIcon.value, size: 22),
+      );
+    } else if (imagePath.isNotEmpty) {
+      leading = Image.asset(
+        imagePath,
+        width: 22,
+        height: 22,
+        errorBuilder: (context, error, stackTrace) =>
+            Icon(fallbackIcon.key, color: fallbackIcon.value, size: 22),
       );
     } else {
-      final icon = _getSkillIcon(title);
-      leading = Icon(icon.key, color: icon.value, size: 22);
+      leading = Icon(fallbackIcon.key, color: fallbackIcon.value, size: 22);
     }
 
     return Container(
@@ -207,33 +208,45 @@ class _SkillBadge extends StatelessWidget {
   MapEntry<IconData, Color> _getSkillIcon(String title) {
     switch (title.toLowerCase()) {
       case 'flutter':
-        return MapEntry(Icons.flutter_dash, const Color(0xFF02569B));
+        return const MapEntry(Icons.flutter_dash, Color(0xFF02569B));
       case 'dart':
-        return MapEntry(Icons.code, const Color(0xFF0175C2));
-      case 'figma':
-        return MapEntry(Icons.design_services, const Color(0xFFF24E1E));
-      case 'github':
-        return MapEntry(Icons.code_outlined, const Color(0xFF181717));
-      case 'firebase':
-        return MapEntry(Icons.local_fire_department, const Color(0xFFFFCA28));
-      case 'mysql':
-        return MapEntry(Icons.storage, const Color(0xFF4479A1));
+        return const MapEntry(Icons.code, Color(0xFF0175C2));
+      case 'getx':
+        return const MapEntry(Icons.bolt, Color(0xFF7C4DFF));
       case 'bloc':
-        return MapEntry(Icons.view_module, const Color(0xFF00D0FF));
-      case 'state management':
-        return MapEntry(Icons.settings_suggest, const Color(0xFF6200EA));
-      case 'html':
-        return MapEntry(Icons.html, const Color(0xFFE34F26));
-      case 'c':
-        return MapEntry(Icons.memory, const Color(0xFF00599C));
-      case 'arduino ide':
-        return MapEntry(Icons.settings_input_component, const Color(0xFF00979D));
-      case 'authentication':
-        return MapEntry(Icons.verified_user, const Color(0xFF4CAF50));
+        return const MapEntry(Icons.view_module, Color(0xFF00D0FF));
+      case 'rest api integration':
       case 'api':
-        return MapEntry(Icons.api, const Color(0xFFFF6F00));
+        return const MapEntry(Icons.api, Color(0xFFFF6F00));
+      case 'firebase':
+        return const MapEntry(Icons.local_fire_department, Color(0xFFFFCA28));
+      case 'razorpay':
+      case 'razorpay integration':
+        return const MapEntry(Icons.payment, Color(0xFF072654));
+      case 'zoom sdk':
+        return const MapEntry(Icons.videocam, Color(0xFF2D8CFF));
+      case 'vimeo integration':
+        return const MapEntry(Icons.play_circle_filled, Color(0xFF1AB7EA));
+      case 'git':
+        return const MapEntry(Icons.merge_type, Color(0xFFF05032));
+      case 'github':
+        return const MapEntry(Icons.code_outlined, Color(0xFF181717));
+      case 'android':
+        return const MapEntry(Icons.android, Color(0xFF3DDC84));
+      case 'ios':
+        return const MapEntry(Icons.phone_iphone, Color(0xFF1A1A1A));
+      case 'push notifications':
+        return const MapEntry(Icons.notifications_active, Color(0xFFFF9800));
+      case 'play store deployment':
+        return const MapEntry(Icons.shop, Color(0xFF01875F));
+      case 'app store deployment':
+        return const MapEntry(Icons.apple, Color(0xFF0D96F6));
+      case 'authentication':
+        return const MapEntry(Icons.verified_user, Color(0xFF4CAF50));
+      case 'state management':
+        return const MapEntry(Icons.settings_suggest, Color(0xFF6200EA));
       default:
-        return MapEntry(Icons.star, Colors.blueAccent);
+        return const MapEntry(Icons.star, Colors.blueAccent);
     }
   }
 }

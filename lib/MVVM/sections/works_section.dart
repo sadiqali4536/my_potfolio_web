@@ -1,1450 +1,7 @@
-// import 'package:flutter/material.dart';
-// import 'package:code_way/MVVM/model/mydata.dart';
-
-// class WorksSection extends StatefulWidget {
-//   const WorksSection({super.key});
-
-//   static bool get hasRecentWork => Mydata.projects.isEmpty;
-
-//   @override
-//   State<WorksSection> createState() => _WorksSectionState();
-// }
-
-// class _WorksSectionState extends State<WorksSection> {
-//   bool isLoading = true;
-
-//   @override
-//   void initState() {
-//     super.initState();
-//     Mydata.fetchData().then((_) {
-//       setState(() => isLoading = false);
-//     });
-//   }
-
-//   @override
-//   Widget build(BuildContext context) {
-//     final size = MediaQuery.of(context).size;
-//     final isMobile = size.width < 600;
-
-//     if (Mydata.projects.isEmpty) {
-//       return SizedBox.shrink();
-//     }
-
-//     return Container(
-//       color: Colors.white,
-//       child: Column(
-//         children: [
-//           const SizedBox(height: 20),
-//           const Text(
-//             'Recent Works',
-//             style: TextStyle(
-//               fontSize: 36,
-//               fontWeight: FontWeight.bold,
-//               color: Color(0xFF1A1A2E),
-//             ),
-//           ),
-//           const SizedBox(height: 8),
-//           const Text(
-//             'Recent work showcasing our expertise',
-//             style: TextStyle(fontSize: 20, color: Color(0xFF6B7280)),
-//           ),
-//           const SizedBox(height: 40),
-//           // ---------------- Loading / Projects ----------------
-//           Center(
-//             child: Wrap(
-//               spacing: 24,
-//               runSpacing: 24,
-//               alignment: WrapAlignment.center,
-//               children: Mydata.projects.map((project) {
-//                 return WorksCard(
-//                   project: project,
-//                   width: isMobile ? size.width * 0.9 : 280,
-//                 );
-//               }).toList(),
-//             ),
-//           ),
-//           SizedBox(height: size.height * 0.08),
-//         ],
-//       ),
-//     );
-//   }
-// }
-
-// // ---------------- WORKS CARD ----------------
-// class WorksCard extends StatefulWidget {
-//   final Map<String, dynamic> project;
-//   final double width;
-
-//   const WorksCard({super.key, required this.project, required this.width});
-
-//   @override
-//   State<WorksCard> createState() => _WorksCardState();
-// }
-
-// class _WorksCardState extends State<WorksCard>
-//     with SingleTickerProviderStateMixin {
-//   bool isHovered = false;
-//   late AnimationController _controller;
-//   late Animation<double> _scaleAnimation;
-//   late Animation<double> _elevationAnimation;
-
-//   @override
-//   void initState() {
-//     super.initState();
-//     _controller = AnimationController(
-//       vsync: this,
-//       duration: const Duration(milliseconds: 200),
-//     );
-//     _scaleAnimation = Tween<double>(
-//       begin: 1.0,
-//       end: 1.02,
-//     ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
-//     _elevationAnimation = Tween<double>(
-//       begin: 4.0,
-//       end: 12.0,
-//     ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
-//   }
-
-//   @override
-//   void dispose() {
-//     _controller.dispose();
-//     super.dispose();
-//   }
-
-//   void _onHover(bool hover) {
-//     setState(() {
-//       isHovered = hover;
-//       if (hover) {
-//         _controller.forward();
-//       } else {
-//         _controller.reverse();
-//       }
-//     });
-//   }
-
-//   @override
-//   Widget build(BuildContext context) {
-//     return MouseRegion(
-//       onEnter: (_) => _onHover(true),
-//       onExit: (_) => _onHover(false),
-//       child: GestureDetector(
-//         onTap: () {
-//           Navigator.push(
-//             context,
-//             MaterialPageRoute(
-//               builder: (_) => ProjectDetailsPage(project: widget.project),
-//             ),
-//           );
-//         },
-//         child: AnimatedBuilder(
-//           animation: _controller,
-//           builder: (context, child) {
-//             return Transform.scale(
-//               scale: _scaleAnimation.value,
-//               child: Container(
-//                 width: widget.width,
-//                 decoration: BoxDecoration(
-//                   color: Colors.white,
-//                   borderRadius: BorderRadius.circular(20),
-//                   boxShadow: [
-//                     BoxShadow(
-//                       color: Colors.black.withOpacity(0.08),
-//                       blurRadius: _elevationAnimation.value,
-//                       offset: Offset(0, _elevationAnimation.value / 3),
-//                     ),
-//                   ],
-//                 ),
-//                 child: Column(
-//                   crossAxisAlignment: CrossAxisAlignment.stretch,
-//                   children: [
-//                     // Image header
-//                     Container(
-//                       height: 140,
-//                       decoration: BoxDecoration(
-//                         image: DecorationImage(
-//                           image: NetworkImage(
-//                             widget.project["image"] ??
-//                                 'https://via.placeholder.com/280x140',
-//                           ),
-//                           fit: BoxFit.cover,
-//                         ),
-//                         borderRadius: const BorderRadius.vertical(
-//                           top: Radius.circular(20),
-//                         ),
-//                       ),
-//                     ),
-//                     Padding(
-//                       padding: const EdgeInsets.all(20.0),
-//                       child: Column(
-//                         crossAxisAlignment: CrossAxisAlignment.start,
-//                         children: [
-//                           Text(
-//                             widget.project['title'] ?? '',
-//                             style: const TextStyle(
-//                               fontSize: 20,
-//                               fontWeight: FontWeight.bold,
-//                               color: Color(0xFF1A1A2E),
-//                             ),
-//                           ),
-//                           const SizedBox(height: 8),
-//                           Text(
-//                             widget.project['description'] ?? '',
-//                             style: const TextStyle(
-//                               fontSize: 14,
-//                               color: Color(0xFF6B7280),
-//                               height: 1.4,
-//                             ),
-//                             maxLines: 1,
-//                             overflow: TextOverflow.ellipsis,
-//                           ),
-//                           const SizedBox(height: 16),
-//                           // Safe tech list
-//                           Wrap(
-//                             spacing: 6,
-//                             runSpacing: 6,
-//                             children: List<Widget>.from(
-//                               ((widget.project['tech'] ?? []) as List<dynamic>)
-//                                   .map((tech) {
-//                                     final techStr = tech.toString();
-//                                     return Container(
-//                                       padding: const EdgeInsets.symmetric(
-//                                         horizontal: 12,
-//                                         vertical: 6,
-//                                       ),
-//                                       decoration: BoxDecoration(
-//                                         color: _getTechColor(techStr),
-//                                         borderRadius: BorderRadius.circular(
-//                                           99999,
-//                                         ),
-//                                       ),
-//                                       child: Text(
-//                                         techStr,
-//                                         style: TextStyle(
-//                                           fontSize: 12,
-//                                           fontWeight: FontWeight.w500,
-//                                           color: _getTechTextColor(techStr),
-//                                         ),
-//                                       ),
-//                                     );
-//                                   })
-//                                   .toList(),
-//                             ),
-//                           ),
-//                         ],
-//                       ),
-//                     ),
-//                   ],
-//                 ),
-//               ),
-//             );
-//           },
-//         ),
-//       ),
-//     );
-//   }
-
-//   Color _getTechColor(String tech) {
-//     switch (tech.toLowerCase()) {
-//       case 'flutter':
-//         return const Color(0xFFE3F2FD);
-//       case 'firebase':
-//         return const Color(0xFFFFF3E0);
-//       case 'node.js':
-//         return const Color(0xFFE8F5E9);
-//       case 'sqlite':
-//         return const Color(0xFFFCE4EC);
-//       case 'rest api':
-//         return const Color(0xFFE1F5FE);
-//       default:
-//         return const Color(0xFFF3E5F5);
-//     }
-//   }
-
-//   Color _getTechTextColor(String tech) {
-//     switch (tech.toLowerCase()) {
-//       case 'flutter':
-//         return const Color(0xFF1976D2);
-//       case 'firebase':
-//         return const Color(0xFFE65100);
-//       case 'node.js':
-//         return const Color(0xFF2E7D32);
-//       case 'sqlite':
-//         return const Color(0xFFC2185B);
-//       case 'rest api':
-//         return const Color(0xFF0277BD);
-//       default:
-//         return const Color(0xFF6A1B9A);
-//     }
-//   }
-// }
-
-// // ---------------- PROJECT DETAILS PAGE ----------------
-// class ProjectDetailsPage extends StatelessWidget {
-//   final Map<String, dynamic> project;
-
-//   const ProjectDetailsPage({super.key, required this.project});
-
-//   @override
-//   Widget build(BuildContext context) {
-//     final size = MediaQuery.of(context).size;
-//     final isMobile = size.width < 600;
-
-//     final features = ((project['features'] ?? []) as List<dynamic>)
-//         .map((f) => f.toString())
-//         .toList();
-//     final gallery = ((project['gallery'] ?? []) as List<dynamic>)
-//         .map((g) => g.toString())
-//         .toList();
-
-//     return Scaffold(
-//       body: CustomScrollView(
-//         slivers: [
-//           SliverAppBar(
-//             expandedHeight: isMobile ? 250 : 400,
-//             pinned: true,
-//             backgroundColor: Colors.white,
-//             foregroundColor: const Color(0xFF1A1A2E),
-//             flexibleSpace: FlexibleSpaceBar(
-//               background: Container(
-//                 decoration: BoxDecoration(
-//                   gradient: LinearGradient(
-//                     colors: [
-//                       project['color'] ?? Colors.blue,
-//                       (project['color'] ?? Colors.blue).withOpacity(0.7),
-//                     ],
-//                     begin: Alignment.topLeft,
-//                     end: Alignment.bottomRight,
-//                   ),
-//                 ),
-//                 child: Stack(
-//                   children: [
-//                     Positioned(
-//                       right: -50,
-//                       top: 50,
-//                       child: Container(
-//                         width: 200,
-//                         height: 200,
-//                         decoration: BoxDecoration(
-//                           color: (project['accentColor'] ?? Colors.blueAccent)
-//                               .withOpacity(0.2),
-//                           shape: BoxShape.circle,
-//                         ),
-//                       ),
-//                     ),
-//                     Positioned(
-//                       left: -30,
-//                       bottom: -30,
-//                       child: Container(
-//                         width: 150,
-//                         height: 150,
-//                         decoration: BoxDecoration(
-//                           color: (project['accentColor'] ?? Colors.blueAccent)
-//                               .withOpacity(0.3),
-//                           shape: BoxShape.circle,
-//                         ),
-//                       ),
-//                     ),
-//                     Center(
-//                       child: Padding(
-//                         padding: const EdgeInsets.all(10.0),
-//                         child: ClipRRect(
-//                           borderRadius: BorderRadius.circular(16),
-//                           child: Image.network(
-//                             project['image'] ?? '',
-//                             fit: BoxFit.cover,
-//                             errorBuilder: (context, error, stackTrace) {
-//                               return Image.asset(
-//                                 'assets/background_gradient_image/home_color_image1.png',
-//                                 fit: BoxFit.cover,
-//                               );
-//                             },
-//                           ),
-//                         ),
-//                       ),
-//                     ),
-//                   ],
-//                 ),
-//               ),
-//             ),
-//           ),
-//           SliverToBoxAdapter(
-//             child: Container(
-//               color: const Color(0xFFF8F9FD),
-//               child: Column(
-//                 children: [
-//                   const SizedBox(height: 30),
-//                   Padding(
-//                     padding: EdgeInsets.symmetric(
-//                       horizontal: isMobile ? 20 : 60,
-//                     ),
-//                     child: Column(
-//                       crossAxisAlignment: CrossAxisAlignment.start,
-//                       children: [
-//                         // Title & Description
-//                         Container(
-//                           padding: const EdgeInsets.all(30),
-//                           decoration: BoxDecoration(
-//                             color: Colors.white,
-//                             borderRadius: BorderRadius.circular(20),
-//                             boxShadow: [
-//                               BoxShadow(
-//                                 color: Colors.black.withOpacity(0.05),
-//                                 blurRadius: 10,
-//                                 offset: const Offset(0, 4),
-//                               ),
-//                             ],
-//                           ),
-//                           child: Column(
-//                             crossAxisAlignment: CrossAxisAlignment.start,
-//                             children: [
-//                               Text(
-//                                 project['title'] ?? '',
-//                                 style: const TextStyle(
-//                                   fontSize: 32,
-//                                   fontWeight: FontWeight.bold,
-//                                   color: Color(0xFF1A1A2E),
-//                                 ),
-//                               ),
-//                               const SizedBox(height: 12),
-//                               Text(
-//                                 project['description'] ?? '',
-//                                 style: const TextStyle(
-//                                   fontSize: 18,
-//                                   color: Color(0xFF6B7280),
-//                                   height: 1.6,
-//                                 ),
-//                               ),
-//                             ],
-//                           ),
-//                         ),
-//                         const SizedBox(height: 30),
-//                         _buildTechStackSection(),
-//                         const SizedBox(height: 30),
-//                         if (features.isNotEmpty)
-//                           _buildFeaturesSection(features),
-//                         const SizedBox(height: 30),
-//                         if (gallery.isNotEmpty) _buildGallerySection(gallery),
-//                         const SizedBox(height: 40),
-//                         Center(
-//                           child: ElevatedButton.icon(
-//                             onPressed: () => Navigator.pop(context),
-//                             icon: const Icon(Icons.arrow_back),
-//                             label: const Text('Back to Projects'),
-//                             style: ElevatedButton.styleFrom(
-//                               backgroundColor: project['color'] ?? Colors.blue,
-//                               foregroundColor: Colors.white,
-//                               padding: const EdgeInsets.symmetric(
-//                                 horizontal: 32,
-//                                 vertical: 16,
-//                               ),
-//                               shape: RoundedRectangleBorder(
-//                                 borderRadius: BorderRadius.circular(12),
-//                               ),
-//                               elevation: 2,
-//                             ),
-//                           ),
-//                         ),
-//                         const SizedBox(height: 50),
-//                       ],
-//                     ),
-//                   ),
-//                 ],
-//               ),
-//             ),
-//           ),
-//         ],
-//       ),
-//     );
-//   }
-
-//   Widget _buildTechStackSection() {
-//     return Container(
-//       padding: const EdgeInsets.all(30),
-//       decoration: BoxDecoration(
-//         color: Colors.white,
-//         borderRadius: BorderRadius.circular(20),
-//         boxShadow: [
-//           BoxShadow(
-//             color: Colors.black.withOpacity(0.05),
-//             blurRadius: 10,
-//             offset: const Offset(0, 4),
-//           ),
-//         ],
-//       ),
-//       child: Column(
-//         crossAxisAlignment: CrossAxisAlignment.start,
-//         children: [
-//           const Row(
-//             children: [
-//               Icon(Icons.code, color: Color(0xFF5B9FFF), size: 24),
-//               SizedBox(width: 10),
-//               Text(
-//                 'Tech Stack',
-//                 style: TextStyle(
-//                   fontSize: 22,
-//                   fontWeight: FontWeight.bold,
-//                   color: Color(0xFF1A1A2E),
-//                 ),
-//               ),
-//             ],
-//           ),
-//           const SizedBox(height: 20),
-//           Wrap(
-//             spacing: 6,
-//             runSpacing: 6,
-//             children: List<Widget>.from(
-//               ((project['tech'] ?? []) as List<dynamic>).map((tech) {
-//                 final techStr = tech.toString();
-//                 return Container(
-//                   padding: const EdgeInsets.symmetric(
-//                     horizontal: 12,
-//                     vertical: 6,
-//                   ),
-//                   decoration: BoxDecoration(
-//                     color: _getTechColor(techStr),
-//                     borderRadius: BorderRadius.circular(99999),
-//                   ),
-//                   child: Text(
-//                     techStr,
-//                     style: TextStyle(
-//                       fontSize: 12,
-//                       fontWeight: FontWeight.w500,
-//                       color: _getTechTextColor(techStr),
-//                     ),
-//                   ),
-//                 );
-//               }).toList(),
-//             ),
-//           ),
-//         ],
-//       ),
-//     );
-//   }
-
-//   Widget _buildFeaturesSection(List<String> features) {
-//     return Container(
-//       padding: const EdgeInsets.all(30),
-//       decoration: BoxDecoration(
-//         color: Colors.white,
-//         borderRadius: BorderRadius.circular(20),
-//         boxShadow: [
-//           BoxShadow(
-//             color: Colors.black.withOpacity(0.05),
-//             blurRadius: 10,
-//             offset: const Offset(0, 4),
-//           ),
-//         ],
-//       ),
-//       child: Column(
-//         crossAxisAlignment: CrossAxisAlignment.start,
-//         children: [
-//           const Row(
-//             children: [
-//               Icon(Icons.stars, color: Color(0xFFFFB800), size: 24),
-//               SizedBox(width: 10),
-//               Text(
-//                 'Key Features',
-//                 style: TextStyle(
-//                   fontSize: 22,
-//                   fontWeight: FontWeight.bold,
-//                   color: Color(0xFF1A1A2E),
-//                 ),
-//               ),
-//             ],
-//           ),
-//           const SizedBox(height: 20),
-//           Column(children: features.map((f) => _buildFeatureItem(f)).toList()),
-//         ],
-//       ),
-//     );
-//   }
-
-//   Widget _buildGallerySection(List<String> gallery) {
-//     return Container(
-//       padding: const EdgeInsets.all(30),
-//       decoration: BoxDecoration(
-//         color: Colors.white,
-//         borderRadius: BorderRadius.circular(20),
-//         boxShadow: [
-//           BoxShadow(
-//             color: Colors.black.withOpacity(0.05),
-//             blurRadius: 10,
-//             offset: const Offset(0, 4),
-//           ),
-//         ],
-//       ),
-//       child: Column(
-//         crossAxisAlignment: CrossAxisAlignment.start,
-//         children: [
-//           const Row(
-//             children: [
-//               Icon(Icons.photo_library, color: Color(0xFFFF6B6B), size: 24),
-//               SizedBox(width: 10),
-//               Text(
-//                 'Project Gallery',
-//                 style: TextStyle(
-//                   fontSize: 22,
-//                   fontWeight: FontWeight.bold,
-//                   color: Color(0xFF1A1A2E),
-//                 ),
-//               ),
-//             ],
-//           ),
-//           const SizedBox(height: 20),
-//           SizedBox(
-//             height: 220,
-//             child: ListView.builder(
-//               scrollDirection: Axis.horizontal,
-//               itemCount: gallery.length,
-//               itemBuilder: (context, index) {
-//                 return Container(
-//                   margin: const EdgeInsets.only(right: 16),
-//                   width: 320,
-//                   decoration: BoxDecoration(
-//                     borderRadius: BorderRadius.circular(16),
-//                     boxShadow: [
-//                       BoxShadow(
-//                         color: Colors.black.withOpacity(0.1),
-//                         blurRadius: 8,
-//                         offset: const Offset(0, 4),
-//                       ),
-//                     ],
-//                   ),
-//                   child: ClipRRect(
-//                     borderRadius: BorderRadius.circular(16),
-//                     child: (gallery[index].isNotEmpty)
-//                         ? Image.network(
-//                             gallery[index],
-//                             fit: BoxFit.cover,
-//                             errorBuilder: (context, error, stackTrace) {
-//                               // Show local asset placeholder if network image fails
-//                               return Image.asset(
-//                                 'assets/background_gradient_image/skill_backround.png',
-//                                 fit: BoxFit.cover,
-//                               );
-//                             },
-//                           )
-//                         : Image.asset(
-//                             // Fallback when URL is empty
-//                             'assets/background_gradient_image/skill_backround.png',
-//                             fit: BoxFit.cover,
-//                           ),
-//                   ),
-//                 );
-//               },
-//             ),
-//           ),
-//         ],
-//       ),
-//     );
-//   }
-
-//   Widget _buildFeatureItem(String text) {
-//     return Padding(
-//       padding: const EdgeInsets.only(bottom: 12),
-//       child: Row(
-//         crossAxisAlignment: CrossAxisAlignment.start,
-//         children: [
-//           Container(
-//             margin: const EdgeInsets.only(top: 4),
-//             width: 6,
-//             height: 6,
-//             decoration: BoxDecoration(
-//               color: project['color'] ?? Colors.blue,
-//               shape: BoxShape.circle,
-//             ),
-//           ),
-//           const SizedBox(width: 12),
-//           Expanded(
-//             child: Text(
-//               text,
-//               style: const TextStyle(
-//                 fontSize: 16,
-//                 color: Color(0xFF4B5563),
-//                 height: 1.5,
-//               ),
-//             ),
-//           ),
-//         ],
-//       ),
-//     );
-//   }
-
-//   Color _getTechColor(String tech) {
-//     switch (tech.toLowerCase()) {
-//       case 'flutter':
-//         return const Color(0xFFE3F2FD);
-//       case 'firebase':
-//         return const Color(0xFFFFF3E0);
-//       case 'node.js':
-//         return const Color(0xFFE8F5E9);
-//       case 'sqlite':
-//         return const Color(0xFFFCE4EC);
-//       case 'rest api':
-//         return const Color(0xFFE1F5FE);
-//       default:
-//         return const Color(0xFFF3E5F5);
-//     }
-//   }
-
-//   Color _getTechTextColor(String tech) {
-//     switch (tech.toLowerCase()) {
-//       case 'flutter':
-//         return const Color(0xFF1976D2);
-//       case 'firebase':
-//         return const Color(0xFFE65100);
-//       case 'node.js':
-//         return const Color(0xFF2E7D32);
-//       case 'sqlite':
-//         return const Color(0xFFC2185B);
-//       case 'rest api':
-//         return const Color(0xFF0277BD);
-//       default:
-//         return const Color(0xFF6A1B9A);
-//     }
-//   }
-// }
-
-// import 'package:flutter/material.dart';
-// import 'package:code_way/MVVM/model/mydata.dart';
-
-// class WorksSection extends StatefulWidget {
-//   const WorksSection({super.key});
-
-//   @override
-//   State<WorksSection> createState() => _WorksSectionState();
-// }
-
-// class _WorksSectionState extends State<WorksSection> {
-//   bool isLoading = true;
-
-//   @override
-//   void initState() {
-//     super.initState();
-//     Mydata.fetchData().then((_) {
-//       if (mounted) setState(() => isLoading = false);
-//     });
-//   }
-
-//   @override
-//   Widget build(BuildContext context) {
-//     if (isLoading || Mydata.projects.isEmpty) {
-//       return const SizedBox.shrink();
-//     }
-
-//     final size = MediaQuery.of(context).size;
-//     final width = size.width;
-
-//     // Decide layout based on screen width
-//     int crossAxisCount;
-//     double cardWidth;
-
-//     if (width < 600) {
-//       crossAxisCount = 1;
-//       cardWidth = width * 0.9;
-//     } else if (width < 1024) {
-//       crossAxisCount = 2;
-//       cardWidth = (width - 72) / 2; // 24 spacing * 2 + 24 padding
-//     } else if (width < 1440) {
-//       crossAxisCount = 3;
-//       cardWidth = (width - 96) / 3; // 24 spacing * 2 + 24 padding
-//     } else {
-//       crossAxisCount = 4;
-//       cardWidth = (width - 120) / 4; // 24 spacing * 3 + 24 padding
-//     }
-
-//     return Container(
-//       color: Colors.white,
-//       width: double.infinity,
-//       padding: const EdgeInsets.symmetric(vertical: 40),
-//       child: Column(
-//         children: [
-//           const Text(
-//             'Recent Works',
-//             style: TextStyle(
-//               fontSize: 36,
-//               fontWeight: FontWeight.bold,
-//               color: Color(0xFF1A1A2E),
-//             ),
-//           ),
-//           const SizedBox(height: 8),
-//           const Text(
-//             'Recent work showcasing our expertise',
-//             style: TextStyle(fontSize: 20, color: Color(0xFF6B7280)),
-//           ),
-//           const SizedBox(height: 40),
-//           Center(
-//             child: Wrap(
-//               spacing: 24,
-//               runSpacing: 24,
-//               alignment: WrapAlignment.center,
-//               children: Mydata.projects
-//                   .map((project) => WorksCard(
-//                         project: project,
-//                         width: cardWidth,
-//                       ))
-//                   .toList(),
-//             ),
-//           ),
-//         ],
-//       ),
-//     );
-//   }
-// }
-
-// class WorksCard extends StatefulWidget {
-//   final Map<String, dynamic> project;
-//   final double width;
-
-//   const WorksCard({super.key, required this.project, required this.width});
-
-//   @override
-//   State<WorksCard> createState() => _WorksCardState();
-// }
-
-// class _WorksCardState extends State<WorksCard>
-//     with SingleTickerProviderStateMixin {
-//   bool isHovered = false;
-//   late AnimationController _controller;
-//   late Animation<double> _scaleAnimation;
-//   late Animation<double> _elevationAnimation;
-
-//   @override
-//   void initState() {
-//     super.initState();
-//     _controller = AnimationController(
-//       vsync: this,
-//       duration: const Duration(milliseconds: 200),
-//     );
-//     _scaleAnimation = Tween<double>(begin: 1.0, end: 1.02)
-//         .animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
-//     _elevationAnimation = Tween<double>(begin: 4.0, end: 12.0)
-//         .animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
-//   }
-
-//   @override
-//   void dispose() {
-//     _controller.dispose();
-//     super.dispose();
-//   }
-
-//   void _onHover(bool hover) {
-//     setState(() {
-//       isHovered = hover;
-//       if (hover) {
-//         _controller.forward();
-//       } else {
-//         _controller.reverse();
-//       }
-//     });
-//   }
-
-//   @override
-//   Widget build(BuildContext context) {
-//     return MouseRegion(
-//       onEnter: (_) => _onHover(true),
-//       onExit: (_) => _onHover(false),
-//       child: GestureDetector(
-//         onTap: () {
-//           Navigator.push(
-//             context,
-//             MaterialPageRoute(
-//               builder: (_) => ProjectDetailsPage(project: widget.project),
-//             ),
-//           );
-//         },
-//         child: AnimatedBuilder(
-//           animation: _controller,
-//           builder: (context, child) {
-//             return Transform.scale(
-//               scale: _scaleAnimation.value,
-//               child: Container(
-//                 width: widget.width,
-//                 decoration: BoxDecoration(
-//                   color: Colors.white,
-//                   borderRadius: BorderRadius.circular(20),
-//                   boxShadow: [
-//                     BoxShadow(
-//                       color: Colors.black.withOpacity(0.08),
-//                       blurRadius: _elevationAnimation.value,
-//                       offset: Offset(0, _elevationAnimation.value / 3),
-//                     ),
-//                   ],
-//                 ),
-//                 child: Column(
-//                   crossAxisAlignment: CrossAxisAlignment.stretch,
-//                   children: [
-//                     // Image header
-//                     Container(
-//                       height: 140,
-//                       decoration: BoxDecoration(
-//                         borderRadius: const BorderRadius.vertical(
-//                           top: Radius.circular(20),
-//                         ),
-//                         image: DecorationImage(
-//                           image: NetworkImage(
-//                             widget.project["image"] ??
-//                                 'https://via.placeholder.com/280x140',
-//                           ),
-//                           fit: BoxFit.cover,
-//                         ),
-//                       ),
-//                     ),
-//                     Padding(
-//                       padding: const EdgeInsets.all(20),
-//                       child: Column(
-//                         crossAxisAlignment: CrossAxisAlignment.start,
-//                         children: [
-//                           Text(
-//                             widget.project['title'] ?? '',
-//                             style: const TextStyle(
-//                               fontSize: 20,
-//                               fontWeight: FontWeight.bold,
-//                               color: Color(0xFF1A1A2E),
-//                             ),
-//                           ),
-//                           const SizedBox(height: 8),
-//                           Text(
-//                             widget.project['description'] ?? '',
-//                             style: const TextStyle(
-//                               fontSize: 14,
-//                               color: Color(0xFF6B7280),
-//                               height: 1.4,
-//                             ),
-//                             maxLines: 1,
-//                             overflow: TextOverflow.ellipsis,
-//                           ),
-//                           const SizedBox(height: 16),
-//                           Wrap(
-//                             spacing: 6,
-//                             runSpacing: 6,
-//                             children: List<Widget>.from(
-//                               ((widget.project['tech'] ?? []) as List<dynamic>)
-//                                   .map((tech) {
-//                                 final techStr = tech.toString();
-//                                 return Container(
-//                                   padding: const EdgeInsets.symmetric(
-//                                       horizontal: 12, vertical: 6),
-//                                   decoration: BoxDecoration(
-//                                     color: _getTechColor(techStr),
-//                                     borderRadius: BorderRadius.circular(9999),
-//                                   ),
-//                                   child: Text(
-//                                     techStr,
-//                                     style: TextStyle(
-//                                       fontSize: 12,
-//                                       fontWeight: FontWeight.w500,
-//                                       color: _getTechTextColor(techStr),
-//                                     ),
-//                                   ),
-//                                 );
-//                               }).toList(),
-//                             ),
-//                           ),
-//                         ],
-//                       ),
-//                     ),
-//                   ],
-//                 ),
-//               ),
-//             );
-//           },
-//         ),
-//       ),
-//     );
-//   }
-
-//   Color _getTechColor(String tech) {
-//     switch (tech.toLowerCase()) {
-//       case 'flutter':
-//         return const Color(0xFFE3F2FD);
-//       case 'firebase':
-//         return const Color(0xFFFFF3E0);
-//       case 'node.js':
-//         return const Color(0xFFE8F5E9);
-//       case 'sqlite':
-//         return const Color(0xFFFCE4EC);
-//       case 'rest api':
-//         return const Color(0xFFE1F5FE);
-//       default:
-//         return const Color(0xFFF3E5F5);
-//     }
-//   }
-
-//   Color _getTechTextColor(String tech) {
-//     switch (tech.toLowerCase()) {
-//       case 'flutter':
-//         return const Color(0xFF1976D2);
-//       case 'firebase':
-//         return const Color(0xFFE65100);
-//       case 'node.js':
-//         return const Color(0xFF2E7D32);
-//       case 'sqlite':
-//         return const Color(0xFFC2185B);
-//       case 'rest api':
-//         return const Color(0xFF0277BD);
-//       default:
-//         return const Color(0xFF6A1B9A);
-//     }
-//   }
-
-// }
-
-// class ProjectDetailsPage extends StatelessWidget {
-//   final Map<String, dynamic> project;
-
-//   const ProjectDetailsPage({super.key, required this.project});
-
-//   @override
-//   Widget build(BuildContext context) {
-//     final width = MediaQuery.of(context).size.width;
-
-//     if (width < 600) return _buildMobileLayout(context);
-//     if (width < 1024) return _buildTabletLayout(context);
-//     if (width < 1440) return _buildDesktopLayout(context);
-//     return _buildLargeDesktopLayout(context);
-//   }
-
-//   // ---------------- Layout Builders ----------------
-//   Widget _buildMobileLayout(BuildContext context) {
-//     return _buildBaseLayout(context, isMobile: true);
-//   }
-
-//   Widget _buildTabletLayout(BuildContext context) {
-//     return _buildBaseLayout(context, isMobile: false, horizontalPadding: 40);
-//   }
-
-//   Widget _buildDesktopLayout(BuildContext context) {
-//     return _buildBaseLayout(context, isMobile: false, horizontalPadding: 60);
-//   }
-
-//   Widget _buildLargeDesktopLayout(BuildContext context) {
-//     return _buildBaseLayout(context, isMobile: false, horizontalPadding: 120);
-//   }
-
-//   // ---------------- Base Layout ----------------
-//   Widget _buildBaseLayout(BuildContext context,
-//       {required bool isMobile, double horizontalPadding = 20}) {
-//     final features = ((project['features'] ?? []) as List<dynamic>)
-//         .map((f) => f.toString())
-//         .toList();
-//     final gallery = ((project['gallery'] ?? []) as List<dynamic>)
-//         .map((g) => g.toString())
-//         .toList();
-
-//     return Scaffold(
-//       body: CustomScrollView(
-//         slivers: [
-//           SliverAppBar(
-//             expandedHeight: isMobile ? 250 : 400,
-//             pinned: true,
-//             backgroundColor: Colors.white,
-//             foregroundColor: const Color(0xFF1A1A2E),
-//             flexibleSpace: FlexibleSpaceBar(
-//               background: Container(
-//                 decoration: BoxDecoration(
-//                   gradient: LinearGradient(
-//                     colors: [
-//                       project['color'] ?? Colors.blue,
-//                       (project['color'] ?? Colors.blue).withOpacity(0.7),
-//                     ],
-//                     begin: Alignment.topLeft,
-//                     end: Alignment.bottomRight,
-//                   ),
-//                 ),
-//                 child: Stack(
-//                   children: [
-//                     Positioned(
-//                       right: -50,
-//                       top: 50,
-//                       child: Container(
-//                         width: 200,
-//                         height: 200,
-//                         decoration: BoxDecoration(
-//                           color: (project['accentColor'] ?? Colors.blueAccent)
-//                               .withOpacity(0.2),
-//                           shape: BoxShape.circle,
-//                         ),
-//                       ),
-//                     ),
-//                     Positioned(
-//                       left: -30,
-//                       bottom: -30,
-//                       child: Container(
-//                         width: 150,
-//                         height: 150,
-//                         decoration: BoxDecoration(
-//                           color: (project['accentColor'] ?? Colors.blueAccent)
-//                               .withOpacity(0.3),
-//                           shape: BoxShape.circle,
-//                         ),
-//                       ),
-//                     ),
-//                     Center(
-//                       child: Padding(
-//                         padding: const EdgeInsets.all(10.0),
-//                         child: ClipRRect(
-//                           borderRadius: BorderRadius.circular(16),
-//                           child: Image.network(
-//                             project['image'] ?? '',
-//                             fit: BoxFit.contain,
-//                             errorBuilder: (context, error, stackTrace) {
-//                               return Image.asset(
-//                                 'assets/background_gradient_image/home_color_image1.png',
-//                                 fit: BoxFit.contain,
-//                               );
-//                             },
-//                           ),
-//                         ),
-//                       ),
-//                     ),
-//                   ],
-//                 ),
-//               ),
-//             ),
-//           ),
-//           SliverToBoxAdapter(
-//             child: Container(
-//               color: const Color(0xFFF8F9FD),
-//               child: Column(
-//                 children: [
-//                   const SizedBox(height: 30),
-//                   Padding(
-//                     padding:
-//                         EdgeInsets.symmetric(horizontal: horizontalPadding),
-//                     child: Column(
-//                       crossAxisAlignment: CrossAxisAlignment.start,
-//                       children: [
-//                         // Title & Description
-//                         _buildTitleDescription(),
-//                         const SizedBox(height: 30),
-//                         _buildTechStackSection(),
-//                         const SizedBox(height: 30),
-//                         if (features.isNotEmpty) _buildFeaturesSection(features),
-//                         const SizedBox(height: 30),
-//                         if (gallery.isNotEmpty) _buildGallerySection(gallery),
-//                         const SizedBox(height: 40),
-//                         Center(
-//                           child: ElevatedButton.icon(
-//                             onPressed: () => Navigator.pop(context),
-//                             icon: const Icon(Icons.arrow_back),
-//                             label: const Text('Back to Projects'),
-//                             style: ElevatedButton.styleFrom(
-//                               backgroundColor: project['color'] ?? Colors.blue,
-//                               foregroundColor: Colors.white,
-//                               padding: const EdgeInsets.symmetric(
-//                                 horizontal: 32,
-//                                 vertical: 16,
-//                               ),
-//                               shape: RoundedRectangleBorder(
-//                                 borderRadius: BorderRadius.circular(12),
-//                               ),
-//                               elevation: 2,
-//                             ),
-//                           ),
-//                         ),
-//                         const SizedBox(height: 50),
-//                       ],
-//                     ),
-//                   ),
-//                 ],
-//               ),
-//             ),
-//           ),
-//         ],
-//       ),
-//     );
-//   }
-
-//   // ---------------- Sub Widgets ----------------
-//   Widget _buildTitleDescription() {
-//     return Container(
-//       padding: const EdgeInsets.all(30),
-//       decoration: BoxDecoration(
-//         color: Colors.white,
-//         borderRadius: BorderRadius.circular(20),
-//         boxShadow: [
-//           BoxShadow(
-//             color: Colors.black.withOpacity(0.05),
-//             blurRadius: 10,
-//             offset: const Offset(0, 4),
-//           ),
-//         ],
-//       ),
-//       child: Column(
-//         crossAxisAlignment: CrossAxisAlignment.start,
-//         children: [
-//           Text(
-//             project['title'] ?? '',
-//             style: const TextStyle(
-//               fontSize: 32,
-//               fontWeight: FontWeight.bold,
-//               color: Color(0xFF1A1A2E),
-//             ),
-//           ),
-//           const SizedBox(height: 12),
-//           Text(
-//             project['description'] ?? '',
-//             style: const TextStyle(
-//               fontSize: 18,
-//               color: Color(0xFF6B7280),
-//               height: 1.6,
-//             ),
-//           ),
-//         ],
-//       ),
-//     );
-//   }
-
-//   Widget _buildTechStackSection() {
-//     return Container(
-//       padding: const EdgeInsets.all(30),
-//       decoration: BoxDecoration(
-//         color: Colors.white,
-//         borderRadius: BorderRadius.circular(20),
-//         boxShadow: [
-//           BoxShadow(
-//             color: Colors.black.withOpacity(0.05),
-//             blurRadius: 10,
-//             offset: const Offset(0, 4),
-//           ),
-//         ],
-//       ),
-//       child: Column(
-//         crossAxisAlignment: CrossAxisAlignment.start,
-//         children: [
-//           const Row(
-//             children: [
-//               Icon(Icons.code, color: Color(0xFF5B9FFF), size: 24),
-//               SizedBox(width: 10),
-//               Text(
-//                 'Tech Stack',
-//                 style: TextStyle(
-//                   fontSize: 22,
-//                   fontWeight: FontWeight.bold,
-//                   color: Color(0xFF1A1A2E),
-//                 ),
-//               ),
-//             ],
-//           ),
-//           const SizedBox(height: 20),
-//           Wrap(
-//             spacing: 6,
-//             runSpacing: 6,
-//             children: List<Widget>.from(
-//               ((project['tech'] ?? []) as List<dynamic>).map((tech) {
-//                 final techStr = tech.toString();
-//                 return Container(
-//                   padding: const EdgeInsets.symmetric(
-//                     horizontal: 12,
-//                     vertical: 6,
-//                   ),
-//                   decoration: BoxDecoration(
-//                     color: _getTechColor(techStr),
-//                     borderRadius: BorderRadius.circular(99999),
-//                   ),
-//                   child: Text(
-//                     techStr,
-//                     style: TextStyle(
-//                       fontSize: 12,
-//                       fontWeight: FontWeight.w500,
-//                       color: _getTechTextColor(techStr),
-//                     ),
-//                   ),
-//                 );
-//               }).toList(),
-//             ),
-//           ),
-//         ],
-//       ),
-//     );
-//   }
-
-//   Widget _buildFeaturesSection(List<String> features) {
-//     return Container(
-//       padding: const EdgeInsets.all(30),
-//       decoration: BoxDecoration(
-//         color: Colors.white,
-//         borderRadius: BorderRadius.circular(20),
-//         boxShadow: [
-//           BoxShadow(
-//             color: Colors.black.withOpacity(0.05),
-//             blurRadius: 10,
-//             offset: const Offset(0, 4),
-//           ),
-//         ],
-//       ),
-//       child: Column(
-//         crossAxisAlignment: CrossAxisAlignment.start,
-//         children: [
-//           const Row(
-//             children: [
-//               Icon(Icons.stars, color: Color(0xFFFFB800), size: 24),
-//               SizedBox(width: 10),
-//               Text(
-//                 'Key Features',
-//                 style: TextStyle(
-//                   fontSize: 22,
-//                   fontWeight: FontWeight.bold,
-//                   color: Color(0xFF1A1A2E),
-//                 ),
-//               ),
-//             ],
-//           ),
-//           const SizedBox(height: 20),
-//           Column(children: features.map((f) => _buildFeatureItem(f)).toList()),
-//         ],
-//       ),
-//     );
-//   }
-
-//   Widget _buildGallerySection(List<String> gallery) {
-//     return Container(
-//       padding: const EdgeInsets.all(30),
-//       decoration: BoxDecoration(
-//         color: Colors.white,
-//         borderRadius: BorderRadius.circular(20),
-//         boxShadow: [
-//           BoxShadow(
-//             color: Colors.black.withOpacity(0.05),
-//             blurRadius: 10,
-//             offset: const Offset(0, 4),
-//           ),
-//         ],
-//       ),
-//       child: Column(
-//         crossAxisAlignment: CrossAxisAlignment.start,
-//         children: [
-//           const Row(
-//             children: [
-//               Icon(Icons.photo_library, color: Color(0xFFFF6B6B), size: 24),
-//               SizedBox(width: 10),
-//               Text(
-//                 'Project Gallery',
-//                 style: TextStyle(
-//                   fontSize: 22,
-//                   fontWeight: FontWeight.bold,
-//                   color: Color(0xFF1A1A2E),
-//                 ),
-//               ),
-//             ],
-//           ),
-//           const SizedBox(height: 20),
-//           SizedBox(
-//             height: 220,
-//             child: ListView.builder(
-//               scrollDirection: Axis.horizontal,
-//               itemCount: gallery.length,
-//               itemBuilder: (context, index) {
-//                 return Container(
-//                   margin: const EdgeInsets.only(right: 16),
-//                   width: 320,
-//                   decoration: BoxDecoration(
-//                     borderRadius: BorderRadius.circular(16),
-//                     boxShadow: [
-//                       BoxShadow(
-//                         color: Colors.black.withOpacity(0.1),
-//                         blurRadius: 8,
-//                         offset: const Offset(0, 4),
-//                       ),
-//                     ],
-//                   ),
-//                   child: ClipRRect(
-//                     borderRadius: BorderRadius.circular(16),
-//                     child: (gallery[index].isNotEmpty)
-//                         ? Image.network(
-//                             gallery[index],
-//                             fit: BoxFit.cover,
-//                             errorBuilder: (context, error, stackTrace) {
-//                               return Image.asset(
-//                                 'assets/background_gradient_image/skill_backround.png',
-//                                 fit: BoxFit.cover,
-//                               );
-//                             },
-//                           )
-//                         : Image.asset(
-//                             'assets/background_gradient_image/skill_backround.png',
-//                             fit: BoxFit.cover,
-//                           ),
-//                   ),
-//                 );
-//               },
-//             ),
-//           ),
-//         ],
-//       ),
-//     );
-//   }
-
-//   Widget _buildFeatureItem(String text) {
-//     return Padding(
-//       padding: const EdgeInsets.only(bottom: 12),
-//       child: Row(
-//         crossAxisAlignment: CrossAxisAlignment.start,
-//         children: [
-//           Container(
-//             margin: const EdgeInsets.only(top: 4),
-//             width: 6,
-//             height: 6,
-//             decoration: BoxDecoration(
-//               color: project['color'] ?? Colors.blue,
-//               shape: BoxShape.circle,
-//             ),
-//           ),
-//           const SizedBox(width: 12),
-//           Expanded(
-//             child: Text(
-//               text,
-//               style: const TextStyle(
-//                 fontSize: 16,
-//                 color: Color(0xFF4B5563),
-//                 height: 1.5,
-//               ),
-//             ),
-//           ),
-//         ],
-//       ),
-//     );
-//   }
-
-//   // ---------------- Tech Colors ----------------
-//   Color _getTechColor(String tech) {
-//     switch (tech.toLowerCase()) {
-//       case 'flutter':
-//         return const Color(0xFFE3F2FD);
-//       case 'firebase':
-//         return const Color(0xFFFFF3E0);
-//       case 'node.js':
-//         return const Color(0xFFE8F5E9);
-//       case 'sqlite':
-//         return const Color(0xFFFCE4EC);
-//       case 'rest api':
-//         return const Color(0xFFE1F5FE);
-//       default:
-//         return const Color(0xFFF3E5F5);
-//     }
-//   }
-
-//   Color _getTechTextColor(String tech) {
-//     switch (tech.toLowerCase()) {
-//       case 'flutter':
-//         return const Color(0xFF1976D2);
-//       case 'firebase':
-//         return const Color(0xFFE65100);
-//       case 'node.js':
-//         return const Color(0xFF2E7D32);
-//       case 'sqlite':
-//         return const Color(0xFFC2185B);
-//       case 'rest api':
-//         return const Color(0xFF0277BD);
-//       default:
-//         return const Color(0xFF6A1B9A);
-//     }
-//   }
-// }
-
 import 'package:flutter/material.dart';
-import 'package:code_way/MVVM/model/works_data.dart';
+import 'package:code_way/MVVM/model/mydata.dart';
+import 'package:code_way/core/controllers/portfolio_controller.dart';
+import 'package:code_way/core/models/project_model.dart';
 import 'package:code_way/MVVM/pages/work_view_page.dart';
 
 /// ---------------- Responsive Image Widget ----------------
@@ -1475,70 +32,80 @@ class ResponsiveImage extends StatelessWidget {
       containerHeight = maxHeight!;
     }
 
+    Widget imageWidget;
+    if (imageUrl.startsWith('http://') || imageUrl.startsWith('https://')) {
+      imageWidget = Image.network(
+        imageUrl,
+        fit: BoxFit.contain,
+        errorBuilder: (_, __, ___) => Image.asset(
+          'assets/background_gradient_image/skill_backround.png',
+          fit: BoxFit.contain,
+        ),
+      );
+    } else if (imageUrl.isNotEmpty) {
+      imageWidget = Image.asset(
+        imageUrl,
+        fit: BoxFit.contain,
+        errorBuilder: (_, __, ___) => Image.asset(
+          'assets/background_gradient_image/skill_backround.png',
+          fit: BoxFit.contain,
+        ),
+      );
+    } else {
+      imageWidget = Image.asset(
+        'assets/background_gradient_image/skill_backround.png',
+        fit: BoxFit.contain,
+      );
+    }
+
     return Container(
       width: containerWidth,
       height: containerHeight,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
         color: const Color.fromARGB(255, 255, 255, 255),
-        image: DecorationImage(
-          image: imageUrl.isNotEmpty
-              ? NetworkImage(imageUrl)
-              : const AssetImage(
-                      'assets/background_gradient_image/skill_backround.png',
-                    )
-                    as ImageProvider,
-          fit: BoxFit.contain, // keeps image fully visible
-        ),
       ),
+      clipBehavior: Clip.antiAlias,
+      child: imageWidget,
     );
   }
 }
 
 /// ---------------- Works Section ----------------
-class WorksSection extends StatefulWidget {
-  const WorksSection({super.key});
+class WorksSection extends StatelessWidget {
+  final List<ProjectModel>? projects;
 
-  @override
-  State<WorksSection> createState() => _WorksSectionState();
-}
-
-class _WorksSectionState extends State<WorksSection> {
-  @override
-  void initState() {
-    super.initState();
-  }
+  const WorksSection({super.key, this.projects});
 
   @override
   Widget build(BuildContext context) {
-    if (WorksData.project.isEmpty) {
+    final List<Map<String, dynamic>> projectMaps =
+        (projects ?? PortfolioController.instance.projects)
+            .map((p) => p.toLegacyMap())
+            .toList();
+
+    if (projectMaps.isEmpty) {
       return const SizedBox.shrink();
     }
 
     final size = MediaQuery.of(context).size;
     final width = size.width;
 
-    // Decide layout based on screen width
-    int crossAxisCount;
     double cardWidth;
 
     if (width < 600) {
-      crossAxisCount = 1;
       cardWidth = width * 0.9;
     } else if (width < 1024) {
-      crossAxisCount = 2;
-      cardWidth = (width - 72) / 2; // spacing & padding
+      cardWidth = (width - 72) / 2;
     } else if (width < 1440) {
-      crossAxisCount = 3;
       cardWidth = (width - 96) / 3;
     } else {
-      crossAxisCount = 4;
       cardWidth = (width - 120) / 4;
     }
 
     // Show only first 6 projects
-    final displayProjects = WorksData.project.take(6).toList();
-    final hasMore = WorksData.project.length > 6;
+    final displayProjects = projectMaps.take(6).toList();
+    final hasMore = projectMaps.length > 6;
 
     return Container(
       color: Colors.white,
@@ -1547,7 +114,6 @@ class _WorksSectionState extends State<WorksSection> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          // Header with title and View All button - Responsive
           width < 600
               ? Column(
                   children: [
@@ -1573,7 +139,7 @@ class _WorksSectionState extends State<WorksSection> {
                         },
                         icon: const Icon(Icons.grid_view, size: 18),
                         label: Text(
-                          'View All (${WorksData.project.length})',
+                          'View All (${projectMaps.length})',
                           style: const TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
@@ -1600,7 +166,6 @@ class _WorksSectionState extends State<WorksSection> {
                   height: 60,
                   child: Stack(
                     children: [
-                      // Button positioned on the left
                       if (hasMore)
                         Positioned(
                           right: 0,
@@ -1619,7 +184,7 @@ class _WorksSectionState extends State<WorksSection> {
                               },
                               icon: const Icon(Icons.grid_view, size: 18),
                               label: Text(
-                                'View All (${WorksData.project.length})',
+                                'View All (${projectMaps.length})',
                                 style: const TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
@@ -1640,7 +205,6 @@ class _WorksSectionState extends State<WorksSection> {
                             ),
                           ),
                         ),
-                      // Centered title
                       Center(
                         child: Text(
                           'Recent Works',
@@ -1657,7 +221,7 @@ class _WorksSectionState extends State<WorksSection> {
                 ),
           const SizedBox(height: 8),
           const Text(
-            'Recent work showcasing our expertise',
+            'Mobile applications I have contributed to',
             style: TextStyle(fontSize: 20, color: Color(0xFF6B7280)),
           ),
           const SizedBox(height: 40),
@@ -1668,8 +232,7 @@ class _WorksSectionState extends State<WorksSection> {
               alignment: WrapAlignment.center,
               children: displayProjects
                   .map(
-                    (project) =>
-                        WorksCard(project: project.toMap(), width: cardWidth),
+                    (project) => WorksCard(project: project, width: cardWidth),
                   )
                   .toList(),
             ),
@@ -1724,10 +287,11 @@ class _WorksCardState extends State<WorksCard>
   void _onHover(bool hover) {
     setState(() {
       isHovered = hover;
-      if (hover)
+      if (hover) {
         _controller.forward();
-      else
+      } else {
         _controller.reverse();
+      }
     });
   }
 
@@ -1766,13 +330,10 @@ class _WorksCardState extends State<WorksCard>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // Responsive header image
-                    Container(
-                      child: ResponsiveImage(
-                        imageUrl: widget.project["image"] ?? '',
-                        aspectRatio: 280 / 140,
-                        maxHeight: 140,
-                      ),
+                    ResponsiveImage(
+                      imageUrl: (widget.project["image"] ?? '').toString(),
+                      aspectRatio: 280 / 140,
+                      maxHeight: 140,
                     ),
                     Padding(
                       padding: const EdgeInsets.all(20),
@@ -1780,7 +341,7 @@ class _WorksCardState extends State<WorksCard>
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            widget.project['title'] ?? '',
+                            (widget.project['title'] ?? '').toString(),
                             style: const TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.bold,
@@ -1789,7 +350,7 @@ class _WorksCardState extends State<WorksCard>
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            widget.project['description'] ?? '',
+                            (widget.project['description'] ?? '').toString(),
                             style: const TextStyle(
                               fontSize: 14,
                               color: Color(0xFF6B7280),
@@ -1901,10 +462,26 @@ class ProjectDetailsPage extends StatelessWidget {
   }) {
     final features = ((project['features'] ?? []) as List<dynamic>)
         .map((f) => f.toString())
+        .where((f) => f.isNotEmpty)
         .toList();
     final gallery = ((project['gallery'] ?? []) as List<dynamic>)
         .map((g) => g.toString())
+        .where((g) => g.isNotEmpty)
         .toList();
+
+    final String fullDesc =
+        (project['fullDescription'] ?? project['description'] ?? '').toString();
+    final String githubUrl = (project['githubUrl'] ?? '').toString().trim();
+    final String playStoreUrl = (project['playStoreUrl'] ?? '')
+        .toString()
+        .trim();
+    final String appStoreUrl = (project['appStoreUrl'] ?? '').toString().trim();
+    final String websiteUrl = (project['websiteUrl'] ?? '').toString().trim();
+    final bool hasLinks =
+        githubUrl.isNotEmpty ||
+        playStoreUrl.isNotEmpty ||
+        appStoreUrl.isNotEmpty ||
+        websiteUrl.isNotEmpty;
 
     return Scaffold(
       body: CustomScrollView(
@@ -1920,7 +497,9 @@ class ProjectDetailsPage extends StatelessWidget {
                   gradient: LinearGradient(
                     colors: [
                       project['color'] ?? Colors.blue,
-                      (project['color'] ?? Colors.blue).withOpacity(0.7),
+                      ((project['color'] as Color?) ?? Colors.blue).withOpacity(
+                        0.7,
+                      ),
                     ],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
@@ -1928,7 +507,7 @@ class ProjectDetailsPage extends StatelessWidget {
                 ),
                 child: Center(
                   child: ResponsiveImage(
-                    imageUrl: project['image'] ?? '',
+                    imageUrl: (project['image'] ?? '').toString(),
                     aspectRatio: 16 / 9,
                     maxHeight: isMobile ? 250 : 400,
                   ),
@@ -1949,7 +528,16 @@ class ProjectDetailsPage extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _buildTitleDescription(),
+                        _buildTitleDescription(fullDesc),
+                        if (hasLinks) ...[
+                          const SizedBox(height: 20),
+                          _buildLinksRow(
+                            githubUrl: githubUrl,
+                            playStoreUrl: playStoreUrl,
+                            appStoreUrl: appStoreUrl,
+                            websiteUrl: websiteUrl,
+                          ),
+                        ],
                         const SizedBox(height: 30),
                         _buildTechStackSection(),
                         const SizedBox(height: 30),
@@ -1990,7 +578,53 @@ class ProjectDetailsPage extends StatelessWidget {
     );
   }
 
-  Widget _buildTitleDescription() {
+  Widget _buildLinksRow({
+    required String githubUrl,
+    required String playStoreUrl,
+    required String appStoreUrl,
+    required String websiteUrl,
+  }) {
+    return Wrap(
+      spacing: 12,
+      runSpacing: 12,
+      children: [
+        if (playStoreUrl.isNotEmpty)
+          ElevatedButton.icon(
+            onPressed: () => Mydata.launchUrlLink(playStoreUrl),
+            icon: const Icon(Icons.shop, size: 18),
+            label: const Text('Google Play'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF01875F),
+              foregroundColor: Colors.white,
+            ),
+          ),
+        if (appStoreUrl.isNotEmpty)
+          ElevatedButton.icon(
+            onPressed: () => Mydata.launchUrlLink(appStoreUrl),
+            icon: const Icon(Icons.apple, size: 18),
+            label: const Text('App Store'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF1A1A2E),
+              foregroundColor: Colors.white,
+            ),
+          ),
+        if (githubUrl.isNotEmpty)
+          OutlinedButton.icon(
+            onPressed: () => Mydata.launchUrlLink(githubUrl),
+            icon: const Icon(Icons.code, size: 18),
+            label: const Text('GitHub'),
+          ),
+        if (websiteUrl.isNotEmpty)
+          OutlinedButton.icon(
+            onPressed: () => Mydata.launchUrlLink(websiteUrl),
+            icon: const Icon(Icons.open_in_new, size: 18),
+            label: const Text('Live Link'),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildTitleDescription(String descriptionText) {
     return Container(
       padding: const EdgeInsets.all(30),
       decoration: BoxDecoration(
@@ -2008,7 +642,7 @@ class ProjectDetailsPage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            project['title'] ?? '',
+            (project['title'] ?? '').toString(),
             style: const TextStyle(
               fontSize: 32,
               fontWeight: FontWeight.bold,
@@ -2017,7 +651,7 @@ class ProjectDetailsPage extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            project['description'] ?? '',
+            descriptionText,
             style: const TextStyle(
               fontSize: 18,
               color: Color(0xFF6B7280),
@@ -2163,24 +797,130 @@ class ProjectDetailsPage extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 20),
-          SizedBox(
-            height: 220,
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              itemCount: gallery.length,
-              itemBuilder: (context, index) {
-                return Container(
-                  margin: const EdgeInsets.only(right: 16),
-                  child: ResponsiveImage(
-                    imageUrl: gallery[index],
-                    aspectRatio: 16 / 9,
-                    maxHeight: 220,
-                  ),
-                );
-              },
-            ),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final w = constraints.maxWidth;
+              final cols = w >= 900 ? 4 : (w >= 560 ? 2 : 1);
+              final itemWidth = (w - (12 * (cols - 1))) / cols;
+              return Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: List.generate(gallery.length, (index) {
+                  final url = gallery[index];
+                  return MouseRegion(
+                    cursor: SystemMouseCursors.click,
+                    child: GestureDetector(
+                      onTap: () =>
+                          _showGalleryPreviewDialog(context, gallery, index),
+                      child: SizedBox(
+                        width: itemWidth,
+                        child: ResponsiveImage(
+                          imageUrl: url,
+                          aspectRatio: 16 / 9,
+                          maxHeight: 200,
+                        ),
+                      ),
+                    ),
+                  );
+                }),
+              );
+            },
           ),
         ],
+      ),
+    );
+  }
+
+  void _showGalleryPreviewDialog(
+    BuildContext context,
+    List<String> gallery,
+    int initialIndex,
+  ) {
+    int currentIndex = initialIndex;
+    showDialog<void>(
+      context: context,
+      barrierColor: Colors.black.withValues(alpha: 0.8),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) {
+          final url = gallery[currentIndex];
+          final isNetwork =
+              url.startsWith('http://') || url.startsWith('https://');
+          return Dialog(
+            backgroundColor: Colors.transparent,
+            insetPadding: const EdgeInsets.all(20),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 920, maxHeight: 680),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: const Color(0xFF0F172A),
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      children: [
+                        Text(
+                          'Image ${currentIndex + 1} of ${gallery.length}',
+                          style: const TextStyle(
+                            color: Colors.white70,
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        const Spacer(),
+                        if (gallery.length > 1) ...[
+                          IconButton(
+                            tooltip: 'Previous',
+                            onPressed: currentIndex > 0
+                                ? () => setDialogState(() => currentIndex--)
+                                : null,
+                            icon: const Icon(
+                              Icons.chevron_left_rounded,
+                              color: Colors.white,
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: 'Next',
+                            onPressed: currentIndex < gallery.length - 1
+                                ? () => setDialogState(() => currentIndex++)
+                                : null,
+                            icon: const Icon(
+                              Icons.chevron_right_rounded,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ],
+                        IconButton(
+                          tooltip: 'Close',
+                          onPressed: () => Navigator.of(ctx).pop(),
+                          icon: const Icon(
+                            Icons.close_rounded,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Flexible(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: InteractiveViewer(
+                          minScale: 0.8,
+                          maxScale: 4.0,
+                          child: isNetwork
+                              ? Image.network(url, fit: BoxFit.contain)
+                              : Image.asset(url, fit: BoxFit.contain),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
       ),
     );
   }
@@ -2216,7 +956,6 @@ class ProjectDetailsPage extends StatelessWidget {
     );
   }
 
-  // ---------------- Tech Colors ----------------
   Color _getTechColor(String tech) {
     switch (tech.toLowerCase()) {
       case 'flutter':

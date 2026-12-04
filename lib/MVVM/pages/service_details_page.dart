@@ -11,11 +11,11 @@ class ServiceDetailsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
     final features = (service['features'] ?? []) as List<dynamic>;
-
-    // Debug: Print service data
-    print('Service Title: ${service['title']}');
-    print('Features count: ${features.length}');
-    print('Features: $features');
+    final String iconUrl = (service['iconUrl'] ?? '').toString();
+    final String fullDesc = (service['fullDescription'] ?? '').toString();
+    final String description = fullDesc.isNotEmpty
+        ? fullDesc
+        : (service['description'] ?? '').toString();
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8F9FB),
@@ -70,11 +70,24 @@ class ServiceDetailsPage extends StatelessWidget {
                         color: service['bgColor'] ?? Colors.blue.shade50,
                         borderRadius: BorderRadius.circular(20),
                       ),
-                      child: Icon(
-                        service['icon'] ?? Icons.star,
-                        color: service['iconColor'] ?? Colors.blue,
-                        size: 50,
-                      ),
+                      child: iconUrl.isNotEmpty
+                          ? ClipRRect(
+                              borderRadius: BorderRadius.circular(18),
+                              child: Image.network(
+                                iconUrl,
+                                fit: BoxFit.contain,
+                                errorBuilder: (_, __, ___) => Icon(
+                                  service['icon'] ?? Icons.star,
+                                  color: service['iconColor'] ?? Colors.blue,
+                                  size: 50,
+                                ),
+                              ),
+                            )
+                          : Icon(
+                              service['icon'] ?? Icons.star,
+                              color: service['iconColor'] ?? Colors.blue,
+                              size: 50,
+                            ),
                     ),
                     const SizedBox(height: 24),
                     // Title
@@ -90,7 +103,7 @@ class ServiceDetailsPage extends StatelessWidget {
                     const SizedBox(height: 12),
                     // Description
                     Text(
-                      service['description'] ?? '',
+                      description,
                       style: GoogleFonts.poppins(
                         fontSize: width < 600 ? 16 : 18,
                         color: const Color(0xFF6B7280),
@@ -132,7 +145,7 @@ class ServiceDetailsPage extends StatelessWidget {
                           ),
                           const SizedBox(width: 12),
                           Text(
-                            'Features We Provide',
+                            'Capabilities & Deliverables',
                             style: GoogleFonts.poppins(
                               fontSize: width < 600 ? 22 : 28,
                               fontWeight: FontWeight.bold,
@@ -147,8 +160,6 @@ class ServiceDetailsPage extends StatelessWidget {
                     ],
                   ),
                 ),
-              ] else ...[
-                // Debug: Show when no features
               ],
 
               const SizedBox(height: 40),
@@ -160,20 +171,25 @@ class ServiceDetailsPage extends StatelessWidget {
   }
 
   Widget _buildFeaturesGrid(List<dynamic> features, double width) {
-    // Determine columns based on width
-    int columns = width < 600 ? 1 : (width < 1024 ? 2 : 2);
+    int columns = width < 600 ? 1 : 2;
 
-    return Wrap(
-      spacing: 20,
-      runSpacing: 20,
-      children: features.map((feature) {
-        return SizedBox(
-          width: columns == 1
-              ? double.infinity
-              : (width - 160 - 20) / columns, // Account for padding and spacing
-          child: _buildFeatureItem(feature.toString()),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final itemWidth = columns == 1
+            ? constraints.maxWidth
+            : (constraints.maxWidth - 20) / columns;
+
+        return Wrap(
+          spacing: 20,
+          runSpacing: 20,
+          children: features.map((feature) {
+            return SizedBox(
+              width: itemWidth,
+              child: _buildFeatureItem(feature.toString()),
+            );
+          }).toList(),
         );
-      }).toList(),
+      },
     );
   }
 

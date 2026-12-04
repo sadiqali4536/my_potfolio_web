@@ -1,43 +1,33 @@
 import 'package:code_way/MVVM/model/mydata.dart';
-import 'package:code_way/MVVM/sections/clients_section.dart';
+import 'package:code_way/core/data/default_portfolio_data.dart';
+import 'package:code_way/core/models/portfolio_profile_model.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 class AboutSection extends StatefulWidget {
-  const AboutSection({super.key});
+  final PortfolioProfileModel profile;
+
+  const AboutSection({super.key, this.profile = DefaultPortfolioData.profile});
 
   @override
   State<AboutSection> createState() => _AboutSectionState();
 }
 
 class _AboutSectionState extends State<AboutSection> {
-  @override
-  void initState() {
-    super.initState();
-    Mydata.fetchData().then((_) {
-      setState(() {});
-    });
-  }
-
-  bool _isMobileOrTablet(BuildContext context) =>
-      MediaQuery.of(context).size.width < 900;
-
   Future<void> _launchUrl(String urlString) async {
-    final Uri url = Uri.parse(urlString);
-    if (await canLaunchUrl(url)) {
-      await launchUrl(url, mode: LaunchMode.externalApplication);
-    }
+    await Mydata.launchUrlLink(urlString);
   }
 
   Future<void> _makePhoneCall(BuildContext context) async {
-    if (_isMobileOrTablet(context)) {
-      await _launchUrl('tel:${Mydata.phoneNumber}');
+    if (widget.profile.phoneNumber.isNotEmpty) {
+      await _launchUrl('tel:${widget.profile.phoneNumber}');
     }
   }
 
   Future<void> _sendEmail() async {
-    await _launchUrl('mailto:${Mydata.emailAddress}');
+    if (widget.profile.emailAddress.isNotEmpty) {
+      await _launchUrl('mailto:${widget.profile.emailAddress}');
+    }
   }
 
   Future<void> downloadPDF(String url) async {
@@ -50,30 +40,35 @@ class _AboutSectionState extends State<AboutSection> {
 
     if (screenWidth < 600) {
       return _Mobile_About(
+        profile: widget.profile,
         sendEmail: _sendEmail,
         makePhoneCall: () => _makePhoneCall(context),
         downloadCV: downloadPDF,
       );
     } else if (screenWidth < 1024) {
       return _Tablet_About(
+        profile: widget.profile,
         sendEmail: _sendEmail,
         makePhoneCall: () => _makePhoneCall(context),
         downloadCV: downloadPDF,
       );
     } else if (screenWidth < 1440) {
       return _Desktop_About(
+        profile: widget.profile,
         sendEmail: _sendEmail,
         makePhoneCall: () => _makePhoneCall(context),
         downloadCV: downloadPDF,
       );
     } else if (screenWidth >= 1440) {
       return _LargeDesktop_About(
+        profile: widget.profile,
         sendEmail: _sendEmail,
         makePhoneCall: () => _makePhoneCall(context),
         downloadCV: downloadPDF,
       );
     } else {
       return _Mobile_About(
+        profile: widget.profile,
         sendEmail: _sendEmail,
         makePhoneCall: () => _makePhoneCall(context),
         downloadCV: downloadPDF,
@@ -82,13 +77,22 @@ class _AboutSectionState extends State<AboutSection> {
   }
 }
 
+ImageProvider _profileImageProvider(PortfolioProfileModel profile) {
+  final url = profile.effectiveProfileImageUrl;
+  if (url.isNotEmpty) {
+    return NetworkImage(url);
+  }
+  return AssetImage(profile.fallbackProfileAsset);
+}
+
 class _Mobile_About extends StatelessWidget {
+  final PortfolioProfileModel profile;
   final Future<void> Function()? sendEmail;
   final Future<void> Function()? makePhoneCall;
   final Future<void> Function(String)? downloadCV;
 
   const _Mobile_About({
-    super.key,
+    required this.profile,
     required this.sendEmail,
     required this.makePhoneCall,
     required this.downloadCV,
@@ -130,7 +134,7 @@ class _Mobile_About extends StatelessWidget {
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(20),
                         image: DecorationImage(
-                          image: AssetImage(Mydata.profileImage),
+                          image: _profileImageProvider(profile),
                           fit: BoxFit.cover,
                         ),
                       ),
@@ -142,7 +146,7 @@ class _Mobile_About extends StatelessWidget {
 
                 // About Me Text
                 Text(
-                  "About Me & CODEWAY",
+                  "About Me",
                   textAlign: TextAlign.center,
                   style: GoogleFonts.poppins(
                     fontWeight: FontWeight.bold,
@@ -152,9 +156,7 @@ class _Mobile_About extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  "I'm a passionate full-stack Flutter developer crafting seamless cross-platform apps "
-                  "for Android, iOS, Web, and Desktop. With over 1 year of experience, I specialize in turning "
-                  "complex ideas into elegant, scalable solutions.",
+                  profile.aboutBiography,
                   textAlign: TextAlign.center,
                   style: GoogleFonts.poppins(
                     fontWeight: FontWeight.w400,
@@ -165,7 +167,7 @@ class _Mobile_About extends StatelessWidget {
 
                 SizedBox(height: screenHeight * 0.04),
 
-                // CODEWAY Info
+                // Personal Focus Quote
                 Row(
                   children: [
                     Container(
@@ -178,35 +180,14 @@ class _Mobile_About extends StatelessWidget {
                     ),
                     SizedBox(width: screenWidth * 0.04),
                     Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            '"At CODEWAY SOFTWARE SOLUTIONS, ',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w500,
-                              fontSize: 18,
-                              height: 1.3,
-                              color: Color.fromRGBO(0, 123, 255, 1),
-                            ),
-                          ),
-                          Text(
-                            "we help businesses turn ideas into ",
-                            style: TextStyle(
-                              fontSize: 18,
-                              height: 1.3,
-                              color: Color.fromRGBO(0, 123, 255, 1),
-                            ),
-                          ),
-                          Text(
-                            "digital products.\"",
-                            style: TextStyle(
-                              fontSize: 18,
-                              height: 1.3,
-                              color: Color.fromRGBO(0, 123, 255, 1),
-                            ),
-                          ),
-                        ],
+                      child: Text(
+                        profile.focusStatement,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w500,
+                          fontSize: 18,
+                          height: 1.3,
+                          color: Color.fromRGBO(0, 123, 255, 1),
+                        ),
                       ),
                     ),
                   ],
@@ -219,11 +200,11 @@ class _Mobile_About extends StatelessWidget {
 
           // Top circular icon overlay - positioned relative to profile image
           Positioned(
-            top: screenHeight * 0.04,
+            top: screenHeight * 5,
             left:
-                (screenWidth * 0.5) -
-                (screenWidth * 0.2) -
-                10, // Center minus half image width minus offset
+                (screenWidth * 0.9) -
+                (screenWidth * 0.9) -
+                50, // Center minus half image width minus offset
             child: Container(
               width: 49,
               height: 49,
@@ -253,7 +234,7 @@ class _Mobile_About extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    "${Mydata.years}+",
+                    profile.experienceYears,
                     style: const TextStyle(
                       fontSize: 16,
                       color: Colors.white,
@@ -308,7 +289,7 @@ class _Mobile_About extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          Mydata.emailAddress,
+                          profile.emailAddress,
                           style: const TextStyle(
                             fontSize: 16,
                             color: Color.fromRGBO(78, 77, 77, 1),
@@ -362,7 +343,7 @@ class _Mobile_About extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          "+91 ${Mydata.phoneNumber}",
+                          "+91 ${profile.phoneNumber}",
                           style: const TextStyle(
                             fontSize: 16,
                             color: Color.fromRGBO(78, 77, 77, 1),
@@ -383,7 +364,7 @@ class _Mobile_About extends StatelessWidget {
             right: 0,
             child: Center(
               child: ElevatedButton(
-                onPressed: () => downloadCV?.call(Mydata.resumeLink),
+                onPressed: () => downloadCV?.call(profile.effectiveResumeUrl),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF007BFF),
                   foregroundColor: Colors.white,
@@ -413,12 +394,13 @@ class _Mobile_About extends StatelessWidget {
 }
 
 class _Tablet_About extends StatelessWidget {
+  final PortfolioProfileModel profile;
   final Future<void> Function()? sendEmail;
   final Future<void> Function()? makePhoneCall;
   final Future<void> Function(String)? downloadCV;
 
   const _Tablet_About({
-    super.key,
+    required this.profile,
     this.sendEmail,
     this.makePhoneCall,
     this.downloadCV,
@@ -469,21 +451,17 @@ class _Tablet_About extends StatelessWidget {
                           final imgWidth = constraints.maxWidth;
                           final imgHeight = constraints.maxHeight;
 
-                          return Image.asset(
-                            Mydata.profileImage,
+                          return Image(
+                            image: _profileImageProvider(profile),
                             width: imgWidth,
                             height: imgHeight,
                             fit: BoxFit.cover,
                             errorBuilder: (context, error, stackTrace) {
-                              // fallback placeholder if image fails
-                              return Container(
-                                color: Colors.grey[300],
-                                alignment: Alignment.center,
-                                child: const Icon(
-                                  Icons.person,
-                                  size: 50,
-                                  color: Colors.grey,
-                                ),
+                              return Image.asset(
+                                profile.fallbackProfileAsset,
+                                width: imgWidth,
+                                height: imgHeight,
+                                fit: BoxFit.cover,
                               );
                             },
                           );
@@ -494,8 +472,8 @@ class _Tablet_About extends StatelessWidget {
 
                   // 🔹 Top-left Code Icon
                   Positioned(
-                    top: -20,
-                    left: -20,
+                    top: -(55 + (scale * 6)) / 2,
+                    left: -(55 + (scale * 6)) / 2,
                     child: Container(
                       width: 55 + (scale * 6),
                       height: 55 + (scale * 6),
@@ -529,7 +507,7 @@ class _Tablet_About extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
-                            "1+",
+                            profile.experienceYears,
                             style: GoogleFonts.poppins(
                               fontSize: 18,
                               color: Colors.white,
@@ -560,7 +538,7 @@ class _Tablet_About extends StatelessWidget {
                 children: [
                   SizedBox(height: screenHeight * 0.02),
                   Text(
-                    "About Me & CODEWAY",
+                    "About Me",
                     style: GoogleFonts.poppins(
                       fontWeight: FontWeight.bold,
                       color: const Color.fromRGBO(21, 27, 37, 1),
@@ -569,9 +547,7 @@ class _Tablet_About extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    "I'm a passionate full-stack Flutter developer crafting seamless cross-platform apps "
-                    "for Android, iOS, Web, and Desktop. With over 1 year of experience, I specialize in turning "
-                    "complex ideas into elegant, scalable solutions.",
+                    profile.aboutBiography,
                     style: GoogleFonts.poppins(
                       fontWeight: FontWeight.w400,
                       fontSize: 14 + (scale * 2),
@@ -581,7 +557,7 @@ class _Tablet_About extends StatelessWidget {
                   ),
                   SizedBox(height: screenHeight * 0.03),
 
-                  // 🔹 CODEWAY Quote
+                  // 🔹 Personal Focus Quote
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -594,35 +570,14 @@ class _Tablet_About extends StatelessWidget {
                         ),
                       ),
                       SizedBox(width: screenWidth * 0.02),
-                      const Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              '"At CODEWAY SOFTWARE SOLUTIONS,',
-                              style: TextStyle(
-                                fontSize: 14,
-                                height: 1.6,
-                                color: Color.fromRGBO(0, 123, 255, 1),
-                              ),
-                            ),
-                            Text(
-                              ' we help businesses',
-                              style: TextStyle(
-                                fontSize: 14,
-                                height: 1.6,
-                                color: Color.fromRGBO(0, 123, 255, 1),
-                              ),
-                            ),
-                            Text(
-                              " turn ideas into scalable digital products.",
-                              style: TextStyle(
-                                fontSize: 14,
-                                height: 1.6,
-                                color: Color.fromRGBO(0, 123, 255, 1),
-                              ),
-                            ),
-                          ],
+                      Expanded(
+                        child: Text(
+                          profile.focusStatement,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            height: 1.6,
+                            color: Color.fromRGBO(0, 123, 255, 1),
+                          ),
                         ),
                       ),
                     ],
@@ -661,7 +616,7 @@ class _Tablet_About extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            Mydata.emailAddress,
+                            profile.emailAddress,
                             style: const TextStyle(
                               fontSize: 13,
                               color: Color.fromRGBO(78, 77, 77, 1),
@@ -705,7 +660,7 @@ class _Tablet_About extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            "+91 ${Mydata.phoneNumber}",
+                            "+91 ${profile.phoneNumber}",
                             style: const TextStyle(
                               fontSize: 13,
                               color: Color.fromRGBO(78, 77, 77, 1),
@@ -717,7 +672,8 @@ class _Tablet_About extends StatelessWidget {
                   ),
                   SizedBox(height: screenHeight * 0.1),
                   ElevatedButton(
-                    onPressed: () => downloadCV?.call(Mydata.resumeLink),
+                    onPressed: () =>
+                        downloadCV?.call(profile.effectiveResumeUrl),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF007BFF),
                       foregroundColor: Colors.white,
@@ -749,12 +705,13 @@ class _Tablet_About extends StatelessWidget {
 }
 
 class _Desktop_About extends StatelessWidget {
+  final PortfolioProfileModel profile;
   final Future<void> Function()? sendEmail;
   final Future<void> Function()? makePhoneCall;
   final Future<void> Function(String)? downloadCV;
 
   const _Desktop_About({
-    super.key,
+    required this.profile,
     this.sendEmail,
     this.makePhoneCall,
     this.downloadCV,
@@ -807,7 +764,7 @@ class _Desktop_About extends StatelessWidget {
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(20),
                             image: DecorationImage(
-                              image: AssetImage(Mydata.profileImage),
+                              image: _profileImageProvider(profile),
                               fit: BoxFit.cover,
                             ),
                           ),
@@ -817,8 +774,8 @@ class _Desktop_About extends StatelessWidget {
 
                     // Top-left Code Icon
                     Positioned(
-                      top: -20,
-                      left: -20,
+                      top: -(70 * scale) / 2,
+                      left: -(70 * scale) / 2,
                       child: Container(
                         width: 70 * scale,
                         height: 70 * scale,
@@ -845,7 +802,7 @@ class _Desktop_About extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text(
-                              "${Mydata.years}+",
+                              profile.experienceYears,
                               style: TextStyle(
                                 fontSize: 24 * scale,
                                 color: Colors.white,
@@ -871,7 +828,7 @@ class _Desktop_About extends StatelessWidget {
                 ), // Fixed spacing between image and button
                 // Download CV Button
                 ElevatedButton(
-                  onPressed: () => downloadCV?.call(Mydata.resumeLink),
+                  onPressed: () => downloadCV?.call(profile.effectiveResumeUrl),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF007BFF),
                     foregroundColor: Colors.white,
@@ -903,7 +860,7 @@ class _Desktop_About extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    "About Me & CODEWAY",
+                    "About Me",
                     style: GoogleFonts.poppins(
                       fontWeight: FontWeight.bold,
                       fontSize: 36 * scale,
@@ -913,9 +870,7 @@ class _Desktop_About extends StatelessWidget {
                   ),
                   SizedBox(height: 16 * scale),
                   Text(
-                    "I'm a passionate full-stack Flutter developer crafting seamless cross-platform apps "
-                    "for Android, iOS, Web, and Desktop. With over 1 year of experience, I specialize in turning "
-                    "complex ideas into elegant, scalable solutions.",
+                    profile.aboutBiography,
                     style: GoogleFonts.poppins(
                       fontWeight: FontWeight.w400,
                       fontSize: 18 * scale,
@@ -937,26 +892,13 @@ class _Desktop_About extends StatelessWidget {
                       ),
                       SizedBox(width: 12 * scale),
                       Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: const [
-                            Text(
-                              '"At CODEWAY SOFTWARE SOLUTIONS, we help businesses',
-                              style: TextStyle(
-                                fontSize: 20,
-                                height: 1.6,
-                                color: Color.fromRGBO(0, 123, 255, 1),
-                              ),
-                            ),
-                            Text(
-                              "turn ideas into scalable digital products.",
-                              style: TextStyle(
-                                fontSize: 20,
-                                height: 1.6,
-                                color: Color.fromRGBO(0, 123, 255, 1),
-                              ),
-                            ),
-                          ],
+                        child: Text(
+                          profile.focusStatement,
+                          style: const TextStyle(
+                            fontSize: 20,
+                            height: 1.6,
+                            color: Color.fromRGBO(0, 123, 255, 1),
+                          ),
                         ),
                       ),
                     ],
@@ -994,7 +936,7 @@ class _Desktop_About extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            Mydata.emailAddress,
+                            profile.emailAddress,
                             style: TextStyle(
                               fontSize: 16 * scale,
                               color: const Color.fromRGBO(78, 77, 77, 1),
@@ -1036,7 +978,7 @@ class _Desktop_About extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            "+91 ${Mydata.phoneNumber}",
+                            "+91 ${profile.phoneNumber}",
                             style: TextStyle(
                               fontSize: 16 * scale,
                               color: const Color.fromRGBO(78, 77, 77, 1),
@@ -1058,17 +1000,19 @@ class _Desktop_About extends StatelessWidget {
 
 //large desktop about section
 class _LargeDesktop_About extends StatelessWidget {
+  final PortfolioProfileModel profile;
   final Future<void> Function()? sendEmail;
   final Future<void> Function()? makePhoneCall;
   final Future<void> Function(String)? downloadCV;
 
   const _LargeDesktop_About({
-    super.key,
+    required this.profile,
     this.sendEmail,
     this.makePhoneCall,
     this.downloadCV,
   });
 
+  @override
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.of(context).size.height;
     final screenWidth = MediaQuery.of(context).size.width;
@@ -1086,29 +1030,93 @@ class _LargeDesktop_About extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Container(
-                  width: screenWidth * 0.25,
-                  height: 360,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(25),
-                    gradient: const LinearGradient(
-                      begin: Alignment.topRight,
-                      end: Alignment.bottomLeft,
-                      colors: [Color(0xFF00B4D8), Color(0xFF007BFF)],
-                    ),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(6.0),
-                    child: Container(
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Container(
+                      width: screenWidth * 0.25,
+                      height: 360,
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(20),
-                        image: DecorationImage(
-                          image: AssetImage(Mydata.profileImage),
-                          fit: BoxFit.cover,
+                        borderRadius: BorderRadius.circular(25),
+                        gradient: const LinearGradient(
+                          begin: Alignment.topRight,
+                          end: Alignment.bottomLeft,
+                          colors: [Color(0xFF00B4D8), Color(0xFF007BFF)],
+                        ),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(6.0),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(20),
+                            image: DecorationImage(
+                              image: _profileImageProvider(profile),
+                              fit: BoxFit.cover,
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
+                    Positioned(
+                      top: -24,
+                      left: -24,
+                      child: Container(
+                        width: 66,
+                        height: 66,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF007BFF),
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.14),
+                              blurRadius: 12,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: Image.asset("assets/images/code_icon.png"),
+                      ),
+                    ),
+                    Positioned(
+                      bottom: -20,
+                      right: -24,
+                      child: Container(
+                        width: 145,
+                        height: 80,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF2563EB),
+                          borderRadius: BorderRadius.circular(12),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.16),
+                              blurRadius: 14,
+                              offset: const Offset(0, 6),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              profile.experienceYears,
+                              style: const TextStyle(
+                                fontSize: 24,
+                                color: Color.fromRGBO(255, 255, 255, 1),
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const Text(
+                              "Years Experience",
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: Color.fromRGBO(255, 255, 255, 100),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
 
                 SizedBox(width: screenWidth * 0.12),
@@ -1118,7 +1126,7 @@ class _LargeDesktop_About extends StatelessWidget {
                     children: [
                       SizedBox(height: screenHeight * 0.04),
                       Text(
-                        "About Me & CODEWAY",
+                        "About Me",
                         style: GoogleFonts.poppins(
                           fontWeight: FontWeight.bold,
                           color: const Color.fromRGBO(21, 27, 37, 1),
@@ -1127,9 +1135,7 @@ class _LargeDesktop_About extends StatelessWidget {
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        "I'm a passionate full-stack Flutter developer crafting seamless cross-platform apps "
-                        "for Android, iOS, Web, and Desktop. With over 1 year of experience, I specialize in turning "
-                        "complex ideas into elegant, scalable solutions.",
+                        profile.aboutBiography,
                         style: GoogleFonts.poppins(
                           fontWeight: FontWeight.w400,
                           fontSize: 18,
@@ -1148,26 +1154,15 @@ class _LargeDesktop_About extends StatelessWidget {
                             ),
                           ),
                           SizedBox(width: screenWidth * 0.01),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: const [
-                              Text(
-                                ' "At CODEWAY SOFTWARE SOLUTIONS, we help businesses',
-                                style: TextStyle(
-                                  fontSize: 20,
-                                  height: 1.6,
-                                  color: Color.fromRGBO(0, 123, 255, 1),
-                                ),
+                          Expanded(
+                            child: Text(
+                              profile.focusStatement,
+                              style: const TextStyle(
+                                fontSize: 20,
+                                height: 1.6,
+                                color: Color.fromRGBO(0, 123, 255, 1),
                               ),
-                              Text(
-                                "turn ideas into scalable digital products.",
-                                style: TextStyle(
-                                  fontSize: 20,
-                                  height: 1.6,
-                                  color: Color.fromRGBO(0, 123, 255, 1),
-                                ),
-                              ),
-                            ],
+                            ),
                           ),
                         ],
                       ),
@@ -1204,7 +1199,7 @@ class _LargeDesktop_About extends StatelessWidget {
                                 ),
                               ),
                               Text(
-                                Mydata.emailAddress,
+                                profile.emailAddress,
                                 style: const TextStyle(
                                   fontSize: 16,
                                   height: 1.6,
@@ -1248,7 +1243,7 @@ class _LargeDesktop_About extends StatelessWidget {
                                 ),
                               ),
                               Text(
-                                "+91 ${Mydata.phoneNumber}",
+                                "+91 ${profile.phoneNumber}",
                                 style: const TextStyle(
                                   fontSize: 16,
                                   height: 1.6,
@@ -1266,24 +1261,11 @@ class _LargeDesktop_About extends StatelessWidget {
             ),
           ),
           Positioned(
-            top: screenHeight * 0.11,
-            right: screenWidth * 0.86,
-            child: Container(
-              width: 75,
-              height: 75,
-              decoration: const BoxDecoration(
-                color: Color(0xFF007BFF),
-                shape: BoxShape.circle,
-              ),
-              child: Image.asset("assets/images/code_icon.png"),
-            ),
-          ),
-          Positioned(
             bottom: screenHeight * 0.05,
             left: screenWidth * 0.16,
             child: ElevatedButton(
               onPressed: () {
-                downloadCV?.call(Mydata.resumeLink);
+                downloadCV?.call(profile.effectiveResumeUrl);
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color.fromARGB(255, 0, 102, 255),
@@ -1303,38 +1285,6 @@ class _LargeDesktop_About extends StatelessWidget {
                   fontWeight: FontWeight.w600,
                   fontSize: 16,
                 ),
-              ),
-            ),
-          ),
-          Positioned(
-            top: screenHeight * 0.56,
-            right: screenWidth * 0.62,
-            child: Container(
-              width: 145,
-              height: 80,
-              decoration: BoxDecoration(
-                color: const Color(0xFF007BFF),
-                borderRadius: BorderRadius.circular(15),
-              ),
-              child: Column(
-                children: [
-                  SizedBox(height: screenHeight * 0.02),
-                  Text(
-                    "${Mydata.years}+",
-                    style: const TextStyle(
-                      fontSize: 24,
-                      color: Color.fromRGBO(255, 255, 255, 1),
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const Text(
-                    "Years Experience",
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Color.fromRGBO(255, 255, 255, 100),
-                    ),
-                  ),
-                ],
               ),
             ),
           ),

@@ -1,0 +1,7 @@
+{
+  "name": "portfolio-vercel-api",
+  "private": true,
+  "dependencies": {
+    "firebase-admin": "^13.2.0"
+  }
+}

@@ -1,11 +1,11 @@
 {
-    "name": "CODEWAY",
-    "short_name": "CODEWAY",
+    "name": "Sadiqali N.M | Flutter Developer",
+    "short_name": "Sadiqali N.M",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "Personal portfolio of Sadiqali N.M, Flutter Developer specializing in Android and iOS mobile application development.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

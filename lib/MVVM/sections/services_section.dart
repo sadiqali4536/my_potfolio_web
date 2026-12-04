@@ -1,13 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:code_way/MVVM/model/services_data.dart';
+import 'package:code_way/core/data/default_portfolio_data.dart';
+import 'package:code_way/core/models/service_model.dart';
 import 'package:code_way/MVVM/pages/service_details_page.dart';
 
 class ServicesSection extends StatelessWidget {
-  const ServicesSection({super.key});
+  final List<ServiceModel> services;
+
+  const ServicesSection({
+    super.key,
+    this.services = DefaultPortfolioData.services,
+  });
 
   @override
   Widget build(BuildContext context) {
+    if (services.isEmpty) return const SizedBox.shrink();
     final width = MediaQuery.of(context).size.width;
 
     if (width < 600) {
@@ -81,14 +88,14 @@ class ServicesSection extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'Comprehensive software solutions to transform your',
+            'Technical capabilities and engineering expertise',
             style: GoogleFonts.poppins(
               fontSize: subFontSize,
               color: Colors.black87,
             ),
           ),
           Text(
-            'business ideas into reality',
+            'I bring to every mobile and software application',
             style: GoogleFonts.poppins(
               fontSize: subFontSize,
               color: Colors.black87,
@@ -99,16 +106,17 @@ class ServicesSection extends StatelessWidget {
             spacing: 24,
             runSpacing: 24,
             alignment: WrapAlignment.center,
-            children: servicesData.map((service) {
+            children: services.map((service) {
               return SizedBox(
                 width: cardWidth,
                 child: AnimatedServiceCard(
-                  icon: service['icon'],
-                  title: service['title'],
-                  description: service['description'],
-                  bgColor: service['bgColor'],
-                  iconColor: service['iconColor'],
-                  service: service, // Pass the entire service data
+                  icon: service.iconData,
+                  iconUrl: service.iconFile.downloadUrl,
+                  title: service.title,
+                  description: service.shortDescription,
+                  bgColor: service.bgColor,
+                  iconColor: service.iconColor,
+                  service: service.toLegacyMap(),
                 ),
               );
             }).toList(),
@@ -121,6 +129,7 @@ class ServicesSection extends StatelessWidget {
 
 class AnimatedServiceCard extends StatefulWidget {
   final IconData icon;
+  final String iconUrl;
   final String title;
   final String description;
   final Color bgColor;
@@ -130,6 +139,7 @@ class AnimatedServiceCard extends StatefulWidget {
   const AnimatedServiceCard({
     super.key,
     required this.icon,
+    this.iconUrl = '',
     required this.title,
     required this.description,
     required this.bgColor,
@@ -193,11 +203,24 @@ class _AnimatedServiceCardState extends State<AnimatedServiceCard> {
                         color: widget.bgColor,
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Icon(
-                        widget.icon,
-                        color: widget.iconColor,
-                        size: iconSize * 0.5,
-                      ),
+                      child: widget.iconUrl.isNotEmpty
+                          ? ClipRRect(
+                              borderRadius: BorderRadius.circular(10),
+                              child: Image.network(
+                                widget.iconUrl,
+                                fit: BoxFit.contain,
+                                errorBuilder: (_, __, ___) => Icon(
+                                  widget.icon,
+                                  color: widget.iconColor,
+                                  size: iconSize * 0.5,
+                                ),
+                              ),
+                            )
+                          : Icon(
+                              widget.icon,
+                              color: widget.iconColor,
+                              size: iconSize * 0.5,
+                            ),
                     );
                   },
                 ),

@@ -1,0 +1,17 @@
+{
+  "name": "portfolio-imagekit-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Authenticated Firebase Admin + ImageKit backend for portfolio media upload, delete, and replace workflows.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "firebase-admin": "^13.2.0",
+    "multer": "^2.0.2"
+  }
+}

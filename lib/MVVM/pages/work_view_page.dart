@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:code_way/MVVM/model/works_data.dart';
+import 'package:code_way/core/controllers/portfolio_controller.dart';
 import 'package:code_way/MVVM/sections/works_section.dart';
 
 /// ---------------- Work View All Page ----------------
@@ -10,8 +10,10 @@ class WorkViewPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
     final width = size.width;
+    final projects = PortfolioController.instance.projects
+        .map((p) => p.toLegacyMap())
+        .toList();
 
-    // Decide layout based on screen width
     double cardWidth;
 
     if (width < 600) {
@@ -51,7 +53,7 @@ class WorkViewPage extends StatelessWidget {
           child: Column(
             children: [
               Text(
-                'Explore all ${WorksData.project.length} projects',
+                'Explore all ${projects.length} projects',
                 style: const TextStyle(fontSize: 20, color: Color(0xFF6B7280)),
               ),
               const SizedBox(height: 40),
@@ -60,10 +62,10 @@ class WorkViewPage extends StatelessWidget {
                   spacing: 24,
                   runSpacing: 24,
                   alignment: WrapAlignment.center,
-                  children: WorksData.project
+                  children: projects
                       .map(
                         (project) => WorksCard(
-                          project: project.toMap(),
+                          project: project,
                           width: cardWidth,
                         ),
                       )

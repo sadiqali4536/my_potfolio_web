@@ -1,0 +1,12 @@
+{
+  "name": "portfolio-admin-scripts",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Trusted local Node.js scripts for Firebase Admin SDK custom claim setup and security rule testing.",
+  "scripts": {
+    "set-admin": "node set_admin_claim.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.0"
+  }
+}

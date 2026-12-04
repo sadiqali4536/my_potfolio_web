@@ -1,286 +1,19 @@
-// import 'package:code_way/MVVM/sections/skill_section.dart';
-// import 'package:code_way/MVVM/sections/works_section.dart';
-// import 'package:code_way/MVVM/utils/widgets/lotti_animation.dart';
-// import 'package:flutter/material.dart';
-// import 'package:google_fonts/google_fonts.dart';
-
-// class HomeSection extends StatefulWidget {
-
-//    final VoidCallback onViewWorkPressed;
-//    final VoidCallback LetsBuildTogether;
-
-//   const HomeSection({
-//     super.key,
-//   required this.onViewWorkPressed,
-//    required this.LetsBuildTogether});
-
-//   @override
-//   State<HomeSection> createState() => _HomeSectionState();
-// }
-
-// class _HomeSectionState extends State<HomeSection>
-//     with SingleTickerProviderStateMixin {
-//   final workskey = GlobalKey();
-//   final ScrollController _scrollController = ScrollController();
-//   bool _isImageLoaded = false;
-//   late AnimationController _fadeController;
-//   late Animation<double> _fadeAnimation;
-
-//   @override
-//   void initState() {
-//     super.initState();
-
-//     // Faster fade-in duration
-//     _fadeController = AnimationController(
-//       vsync: this,
-//       duration: const Duration(milliseconds: 600),
-//     );
-//     _fadeAnimation =
-//         CurvedAnimation(parent: _fadeController, curve: Curves.easeInOut);
-//   }
-
-//   @override
-//   void didChangeDependencies() {
-//     super.didChangeDependencies();
-
-//     // Preload images
-//     Future.wait([
-//       precacheImage(
-//         const AssetImage(
-//             "assets/background_gradient_image/home_color_image1.png"),
-//         context,
-//       ),
-//       precacheImage(const AssetImage("assets/images/images.png"), context),
-//     ]).whenComplete(() {
-//       if (mounted) {
-//         setState(() {
-//           _isImageLoaded = true;
-//         });
-//         _fadeController.forward();
-//       }
-//     });
-//   }
-
-//   @override
-//   void dispose() {
-//     _scrollController.dispose();
-//     _fadeController.dispose();
-//     super.dispose();
-//   }
-
-//   @override
-//   Widget build(BuildContext context) {
-//     final screenHeight = MediaQuery.of(context).size.height;
-//     final screenWidth = MediaQuery.of(context).size.width;
-
-//  if (!_isImageLoaded) {
-//   return Container(
-//     color: Colors.white,
-//     height: screenHeight,
-//     width: double.infinity,
-//     child: const Center(
-//       child: CodewayLoadingScreen(), // <-- Use Flutter animation here
-//     ),
-//   );
-// }
-
-//     // Fade in when loaded
-//     return FadeTransition(
-//       opacity: _fadeAnimation,
-//       child: SingleChildScrollView(
-//         controller: _scrollController,
-//         child: Container(
-//           height: screenHeight,
-//           width: double.infinity,
-//           decoration: const BoxDecoration(
-//             image: DecorationImage(
-//               image: AssetImage(
-//                   "assets/background_gradient_image/home_color_image1.png"),
-//               fit: BoxFit.cover,
-//             ),
-//             gradient: LinearGradient(
-//               begin: Alignment.topLeft,
-//               end: Alignment.bottomRight,
-//               colors: [
-//                 Color(0xFF0066FF),
-//                 Color(0xFF00B4D8),
-//                 Color(0xFF48CAE4),
-//               ],
-//             ),
-//           ),
-//           child: Stack(
-//             children: [
-//               Positioned(top: -50, left: -50, child: _circle(200, 0.1)),
-//               Positioned(top: 80, left: 60, child: _circle(150, 0.08)),
-//               Positioned(bottom: 100, left: 150, child: _circle(180, 0.08)),
-//               Positioned(bottom: -80, left: -30, child: _circle(220, 0.1)),
-//               Positioned(top: -80, right: -80, child: _circle(250, 0.08)),
-//               Positioned(top: 150, right: 100, child: _circle(200, 0.06)),
-//               Positioned(bottom: -100, right: -50, child: _circle(280, 0.1)),
-//               Positioned(bottom: 200, right: 150, child: _circle(160, 0.07)),
-
-//               // Right-side image
-//               Positioned(
-//                 left: 850,
-//                 bottom: 100,
-//                 child: Container(
-//                   width: screenWidth * 0.50,
-//                   height: screenHeight * 0.8,
-//                   decoration: BoxDecoration(
-//                     borderRadius: BorderRadius.circular(20),
-//                     image: const DecorationImage(
-//                       image: AssetImage("assets/images/images.png"),
-//                       fit: BoxFit.contain,
-//                     ),
-//                   ),
-//                 ),
-//               ),
-
-//               // Main content
-//               Padding(
-//                 padding: EdgeInsets.only(
-//                   left: screenWidth * 0.08,
-//                   right: screenWidth * 0.05,
-//                 ),
-//                 child: Row(
-//                   crossAxisAlignment: CrossAxisAlignment.center,
-//                   children: [
-//                     Expanded(
-//                       flex: 38,
-//                       child: Column(
-//                         crossAxisAlignment: CrossAxisAlignment.start,
-//                         mainAxisAlignment: MainAxisAlignment.start,
-//                         children: [
-//                           SizedBox(height: screenWidth * 0.11),
-//                           Row(
-//                             crossAxisAlignment: CrossAxisAlignment.center,
-//                             children: [
-//                               _headerText("Hi, I'm ", Colors.white,60,1.1),
-//                               _headerText("Sadiq Ali", const Color(0xFFFFD700),60,1.1),
-//                               _headerText(" —", Colors.white,60,1.1),
-//                             ],
-//                           ),
-//                           _headerText("Building the Future", Colors.white,60,1.1),
-//                           _headerText("of Apps.", Colors.white,60,1.1),
-//                           const SizedBox(height: 20),
-//                           Text(
-//                             "Full-Stack Flutter Developer & Founder at CODEWAY",
-//                             style: GoogleFonts.poppins(
-//                               fontSize: 17,
-//                               color: Colors.white.withOpacity(0.85),
-//                               height: 1.6,
-//                             ),
-//                           ),
-//                           Text(
-//                             "SOFTWARE SOLUTIONS.",
-//                             style: GoogleFonts.poppins(
-//                               fontSize: 17,
-//                               color: Colors.white.withOpacity(0.85),
-//                               height: 1.6,
-//                             ),
-//                           ),
-//                           const SizedBox(height: 35),
-//                           Row(
-//                             children: [
-//                               ElevatedButton(
-//                                 onPressed: widget.onViewWorkPressed,
-//                                 style: ElevatedButton.styleFrom(
-//                                   backgroundColor: Colors.white,
-//                                   foregroundColor: const Color(0xFF0066FF),
-//                                   padding: const EdgeInsets.symmetric(
-//                                     horizontal: 35,
-//                                     vertical: 24,
-//                                   ),
-//                                   shape: RoundedRectangleBorder(
-//                                     borderRadius: BorderRadius.circular(28),
-//                                   ),
-//                                   elevation: 0,
-//                                 ),
-//                                 child: Text(
-//                                   "View My Work",
-//                                   style: GoogleFonts.poppins(
-//                                     fontWeight: FontWeight.w600,
-//                                     fontSize: 14,
-//                                   ),
-//                                 ),
-//                               ),
-//                               const SizedBox(width: 18),
-//                               OutlinedButton(
-//                                 onPressed: widget.LetsBuildTogether,
-//                                 style: OutlinedButton.styleFrom(
-//                                   side: const BorderSide(
-//                                     color: Colors.white,
-//                                     width: 2,
-//                                   ),
-//                                   foregroundColor: Colors.white,
-//                                   padding: const EdgeInsets.symmetric(
-//                                     horizontal: 38,
-//                                     vertical: 24,
-//                                   ),
-//                                   shape: RoundedRectangleBorder(
-//                                     borderRadius: BorderRadius.circular(28),
-//                                   ),
-//                                 ),
-//                                 child: Text(
-//                                   "Let's Build Together",
-//                                   style: GoogleFonts.poppins(
-//                                     fontWeight: FontWeight.w600,
-//                                     fontSize: 14,
-//                                   ),
-//                                 ),
-//                               ),
-//                             ],
-//                           ),
-//                         ],
-//                       ),
-//                     ),
-//                     SizedBox(width: screenWidth * 0.09),
-//                   ],
-//                 ),
-//               ),
-//             ],
-//           ),
-//         ),
-//       ),
-//     );
-//   }
-
-//   Widget _circle(double size, double opacity) {
-//     return Container(
-//       width: size,
-//       height: size,
-//       decoration: BoxDecoration(
-//         shape: BoxShape.circle,
-//         color: Colors.white.withOpacity(opacity),
-//       ),
-//     );
-//   }
-
-//   Widget _headerText(String text, Color color,double fontsize, double height) {
-//     return Text(
-//       text,
-//       style: GoogleFonts.poppins(
-//         fontSize: fontsize,//60
-//         fontWeight: FontWeight.bold,
-//         color: color,
-//         height: height,//1.1,
-//       ),
-//     );
-//   }
-// }
-
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:code_way/core/data/default_portfolio_data.dart';
+import 'package:code_way/core/models/portfolio_profile_model.dart';
 import 'package:code_way/MVVM/utils/widgets/lotti_animation.dart';
 
 class HomeSection extends StatefulWidget {
   final VoidCallback onViewWorkPressed;
   final VoidCallback LetsBuildTogether;
+  final PortfolioProfileModel profile;
 
   const HomeSection({
     super.key,
     required this.onViewWorkPressed,
     required this.LetsBuildTogether,
+    this.profile = DefaultPortfolioData.profile,
   });
 
   @override
@@ -349,6 +82,7 @@ class _HomeSectionState extends State<HomeSection>
         scrollController: _scrollController,
         onViewWorkPressed: widget.onViewWorkPressed,
         letsBuildTogether: widget.LetsBuildTogether,
+        profile: widget.profile,
       );
     } else if (screenWidth < 1024) {
       // Tablet
@@ -358,6 +92,7 @@ class _HomeSectionState extends State<HomeSection>
         scrollController: _scrollController,
         onViewWorkPressed: widget.onViewWorkPressed,
         letsBuildTogether: widget.LetsBuildTogether,
+        profile: widget.profile,
       );
     } else if (screenWidth < 1440) {
       // Desktop
@@ -367,15 +102,17 @@ class _HomeSectionState extends State<HomeSection>
         scrollController: _scrollController,
         onViewWorkPressed: widget.onViewWorkPressed,
         letsBuildTogether: widget.LetsBuildTogether,
+        profile: widget.profile,
       );
     } else if (screenWidth >= 1440) {
-      // Fallback to mobile
+      // Large Desktop
       return _HomelargeDesktop(
         fadeAnimation: _fadeAnimation,
         isImageLoaded: _isImageLoaded,
         scrollController: _scrollController,
         onViewWorkPressed: widget.onViewWorkPressed,
         letsBuildTogether: widget.LetsBuildTogether,
+        profile: widget.profile,
       );
     } else {
       // Fallback to mobile
@@ -385,6 +122,7 @@ class _HomeSectionState extends State<HomeSection>
         scrollController: _scrollController,
         onViewWorkPressed: widget.onViewWorkPressed,
         letsBuildTogether: widget.LetsBuildTogether,
+        profile: widget.profile,
       );
     }
   }
@@ -397,6 +135,7 @@ class _HomeMobile extends StatelessWidget {
   final ScrollController scrollController;
   final VoidCallback? onViewWorkPressed;
   final VoidCallback letsBuildTogether;
+  final PortfolioProfileModel profile;
 
   const _HomeMobile({
     required this.fadeAnimation,
@@ -404,6 +143,7 @@ class _HomeMobile extends StatelessWidget {
     required this.scrollController,
     this.onViewWorkPressed,
     required this.letsBuildTogether,
+    required this.profile,
   });
 
   @override
@@ -459,7 +199,7 @@ class _HomeMobile extends StatelessWidget {
                     children: [
                       _headerText("Hi, I'm ", Colors.white, 35, 1.2),
                       _headerText(
-                        "Sadiq Ali",
+                        profile.fullName,
                         const Color(0xFFFFD700),
                         36,
                         1.2,
@@ -467,25 +207,38 @@ class _HomeMobile extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 10),
-                  _headerText("Building the Future", Colors.white, 36, 1.2),
-                  _headerText("of Apps.", Colors.white, 35, 1.2),
-                  const SizedBox(height: 18),
-                  Text(
-                    "Full Stack Flutter Developer | Founder @ CODEWAY",
-                    textAlign: TextAlign.center,
-                    style: GoogleFonts.poppins(
-                      fontSize: 16,
-                      color: Colors.white.withOpacity(0.85),
-                      height: 1.5,
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: _headerText(
+                      profile.heroHeadline,
+                      Colors.white,
+                      35,
+                      1.2,
                     ),
                   ),
-                  Text(
-                    "SOFTWARE SOLUTIONS.",
-                    textAlign: TextAlign.center,
-                    style: GoogleFonts.poppins(
-                      fontSize: 16,
-                      color: Colors.white.withOpacity(0.85),
-                      height: 1.5,
+                  const SizedBox(height: 18),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Text(
+                      profile.professionalTitle,
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.poppins(
+                        fontSize: 16,
+                        color: Colors.white.withOpacity(0.85),
+                        height: 1.5,
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Text(
+                      profile.heroSubtitle,
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.poppins(
+                        fontSize: 16,
+                        color: Colors.white.withOpacity(0.85),
+                        height: 1.5,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 30),
@@ -522,19 +275,19 @@ class _HomeMobile extends StatelessWidget {
 
                   // Image
                   Padding(
-                    padding: EdgeInsets.only(left: screenWidth * 0.1),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: screenWidth * 0.1,
+                    ),
                     child: ConstrainedBox(
                       constraints: BoxConstraints(
                         maxWidth: screenWidth * 0.8,
                         maxHeight: 380, // limit max height
                       ),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(20),
-                          image: const DecorationImage(
-                            image: AssetImage("assets/images/images.png"),
-                            fit: BoxFit.contain,
-                          ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(20),
+                        child: Image.asset(
+                          "assets/images/images.png",
+                          fit: BoxFit.contain,
                         ),
                       ),
                     ),
@@ -559,9 +312,16 @@ class _HomeMobile extends StatelessWidget {
     );
   }
 
-  Widget _headerText(String text, Color color, double size, double height) {
+  Widget _headerText(
+    String text,
+    Color color,
+    double size,
+    double height, {
+    TextAlign textAlign = TextAlign.center,
+  }) {
     return Text(
       text,
+      textAlign: textAlign,
       style: GoogleFonts.poppins(
         fontSize: size,
         fontWeight: FontWeight.bold,
@@ -580,6 +340,7 @@ class _HomeTablet extends StatelessWidget {
   final ScrollController scrollController;
   final VoidCallback onViewWorkPressed;
   final VoidCallback letsBuildTogether;
+  final PortfolioProfileModel profile;
 
   const _HomeTablet({
     super.key,
@@ -588,6 +349,7 @@ class _HomeTablet extends StatelessWidget {
     required this.scrollController,
     required this.onViewWorkPressed,
     required this.letsBuildTogether,
+    required this.profile,
   });
 
   @override
@@ -605,13 +367,11 @@ class _HomeTablet extends StatelessWidget {
     }
 
     // Determine device type
-    bool isMobile = screenWidth < 700;
     bool isTablet = screenWidth >= 700 && screenWidth < 1100;
-    bool isDesktop = screenWidth >= 1100;
 
     // Scale factor for text, image, buttons
     double scale = 1;
-    if (isMobile) scale = 0.7;
+    if (screenWidth < 700) scale = 0.7;
     if (isTablet) scale = 0.85;
 
     return FadeTransition(
@@ -632,35 +392,18 @@ class _HomeTablet extends StatelessWidget {
               fit: BoxFit.cover,
             ),
           ),
-          child: isMobile
-              ? Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    _buildTextSection(screenWidth, scale),
-                    SizedBox(width: 50),
-                    _buildImage(
-                      screenWidth * 1,
-                      screenHeight,
-                      scale,
-                      isMobile: false,
-                    ),
-                  ],
-                )
-              : Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Expanded(
-                      flex: 5,
-                      child: _buildTextSection(screenWidth, scale),
-                    ),
-                    SizedBox(width: 40),
-                    Expanded(
-                      flex: 4,
-                      child: _buildImage(screenWidth, screenHeight, scale),
-                    ),
-                  ],
-                ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(flex: 5, child: _buildTextSection(screenWidth, scale)),
+              const SizedBox(width: 40),
+              Expanded(
+                flex: 4,
+                child: _buildImage(screenWidth, screenHeight, scale),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -676,15 +419,19 @@ class _HomeTablet extends StatelessWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             _headerText("Hi, I'm ", Colors.white, fontSize, 1.2),
-            _headerText("Sadiq Ali", const Color(0xFFFFD700), fontSize, 1.2),
+            _headerText(
+              profile.fullName,
+              const Color(0xFFFFD700),
+              fontSize,
+              1.2,
+            ),
             _headerText(" —", Colors.white, fontSize, 1.2),
           ],
         ),
-        _headerText("Building the Future", Colors.white, fontSize, 1.2),
-        _headerText("of Apps.", Colors.white, fontSize, 1.1),
+        _headerText(profile.heroHeadline, Colors.white, fontSize, 1.15),
         SizedBox(height: 12),
         Text(
-          "Full-Stack Flutter Developer & Founder at CODEWAY\nSOFTWARE SOLUTIONS.",
+          profile.heroSubtitle,
           style: GoogleFonts.poppins(
             fontSize: 14 * scale,
             color: Colors.white.withOpacity(0.9),
@@ -776,9 +523,16 @@ class _HomeTablet extends StatelessWidget {
     );
   }
 
-  Widget _headerText(String text, Color color, double size, double height) {
+  Widget _headerText(
+    String text,
+    Color color,
+    double size,
+    double height, {
+    TextAlign textAlign = TextAlign.center,
+  }) {
     return Text(
       text,
+      textAlign: textAlign,
       style: GoogleFonts.poppins(
         fontSize: size,
         fontWeight: FontWeight.bold,
@@ -796,6 +550,7 @@ class _HomeDesktop extends StatelessWidget {
   final ScrollController scrollController;
   final VoidCallback onViewWorkPressed;
   final VoidCallback letsBuildTogether;
+  final PortfolioProfileModel profile;
 
   const _HomeDesktop({
     required this.fadeAnimation,
@@ -803,6 +558,7 @@ class _HomeDesktop extends StatelessWidget {
     required this.scrollController,
     required this.onViewWorkPressed,
     required this.letsBuildTogether,
+    required this.profile,
   });
 
   @override
@@ -876,7 +632,7 @@ class _HomeDesktop extends StatelessWidget {
                                 1.1,
                               ),
                               _headerText(
-                                "Sadiq Ali",
+                                profile.fullName,
                                 const Color(0xFFFFD700),
                                 70 * scale,
                                 1.1,
@@ -885,20 +641,15 @@ class _HomeDesktop extends StatelessWidget {
                             ],
                           ),
                           _headerText(
-                            "Building the Future",
+                            profile.heroHeadline,
                             Colors.white,
                             70 * scale,
                             1.1,
-                          ),
-                          _headerText(
-                            "of Apps.",
-                            Colors.white,
-                            70 * scale,
-                            1.1,
+                            textAlign: TextAlign.left,
                           ),
                           const SizedBox(height: 20),
                           Text(
-                            "Full-Stack Flutter Developer & Founder at CODEWAY\nSOFTWARE SOLUTIONS.",
+                            profile.heroSubtitle,
                             style: GoogleFonts.poppins(
                               fontSize: 18 * scale,
                               color: Colors.white.withOpacity(0.85),
@@ -1004,9 +755,16 @@ class _HomeDesktop extends StatelessWidget {
     );
   }
 
-  Widget _headerText(String text, Color color, double size, double height) {
+  Widget _headerText(
+    String text,
+    Color color,
+    double size,
+    double height, {
+    TextAlign textAlign = TextAlign.center,
+  }) {
     return Text(
       text,
+      textAlign: textAlign,
       style: GoogleFonts.poppins(
         fontSize: size,
         fontWeight: FontWeight.bold,
@@ -1023,6 +781,7 @@ class _HomelargeDesktop extends StatelessWidget {
   final ScrollController scrollController;
   final VoidCallback onViewWorkPressed;
   final VoidCallback letsBuildTogether;
+  final PortfolioProfileModel profile;
 
   const _HomelargeDesktop({
     required this.fadeAnimation,
@@ -1030,6 +789,7 @@ class _HomelargeDesktop extends StatelessWidget {
     required this.scrollController,
     required this.onViewWorkPressed,
     required this.letsBuildTogether,
+    required this.profile,
   });
 
   @override
@@ -1072,130 +832,131 @@ class _HomelargeDesktop extends StatelessWidget {
               Positioned(bottom: -100, right: -50, child: _circle(280, 0.1)),
               Positioned(bottom: 200, right: 150, child: _circle(160, 0.07)),
 
-              // Right-side image
-              Positioned(
-                left: 850,
-                bottom: 100,
-                child: Container(
-                  width: screenWidth * 0.50,
-                  height: screenHeight * 0.8,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(20),
-                    image: const DecorationImage(
-                      image: AssetImage("assets/images/images.png"),
-                      fit: BoxFit.contain,
-                    ),
-                  ),
-                ),
-              ),
-
               Padding(
-                padding: EdgeInsets.only(
-                  left: screenWidth * 0.08,
-                  right: screenWidth * 0.05,
-                ),
+                padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.06),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Expanded(
                       flex: 38,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          SizedBox(height: screenWidth * 0.11),
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              _headerText("Hi, I'm ", Colors.white, 60, 1.1),
-                              _headerText(
-                                "Sadiq Ali",
-                                const Color(0xFFFFD700),
-                                60,
-                                1.1,
-                              ),
-                              _headerText(" —", Colors.white, 60, 1.1),
-                            ],
-                          ),
-                          _headerText(
-                            "Building the Future",
-                            Colors.white,
-                            60,
-                            1.1,
-                          ),
-                          _headerText("of Apps.", Colors.white, 60, 1.1),
-                          const SizedBox(height: 20),
-                          Text(
-                            "Full-Stack Flutter Developer & Founder at CODEWAY",
-                            style: GoogleFonts.poppins(
-                              fontSize: 17,
-                              color: Colors.white.withOpacity(0.85),
-                              height: 1.6,
+                      child: Padding(
+                        padding: const EdgeInsets.only(right: 40),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            SizedBox(height: screenWidth * 0.11),
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                _headerText("Hi, I'm ", Colors.white, 60, 1.1),
+                                _headerText(
+                                  profile.fullName,
+                                  const Color(0xFFFFD700),
+                                  60,
+                                  1.1,
+                                ),
+                                _headerText(" —", Colors.white, 60, 1.1),
+                              ],
                             ),
-                          ),
-                          Text(
-                            "SOFTWARE SOLUTIONS.",
-                            style: GoogleFonts.poppins(
-                              fontSize: 17,
-                              color: Colors.white.withOpacity(0.85),
-                              height: 1.6,
+                            _headerText(
+                              profile.heroHeadline,
+                              Colors.white,
+                              60,
+                              1.1,
+                              textAlign: TextAlign.left,
                             ),
-                          ),
-                          const SizedBox(height: 35),
-                          Row(
-                            children: [
-                              ElevatedButton(
-                                onPressed: onViewWorkPressed,
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.white,
-                                  foregroundColor: const Color(0xFF0066FF),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 35,
-                                    vertical: 24,
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(28),
-                                  ),
-                                  elevation: 0,
-                                ),
-                                child: Text(
-                                  "View My Work",
-                                  style: GoogleFonts.poppins(
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 14,
-                                  ),
-                                ),
+                            const SizedBox(height: 20),
+                            Text(
+                              profile.professionalTitle,
+                              style: GoogleFonts.poppins(
+                                fontSize: 17,
+                                color: Colors.white.withOpacity(0.85),
+                                height: 1.6,
                               ),
-                              const SizedBox(width: 18),
-                              OutlinedButton(
-                                onPressed: letsBuildTogether,
-                                style: OutlinedButton.styleFrom(
-                                  side: const BorderSide(
-                                    color: Colors.white,
-                                    width: 2,
-                                  ),
-                                  foregroundColor: Colors.white,
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 38,
-                                    vertical: 24,
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(28),
-                                  ),
-                                ),
-                                child: Text(
-                                  "Let's Build Together",
-                                  style: GoogleFonts.poppins(
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 14,
-                                  ),
-                                ),
+                            ),
+                            Text(
+                              profile.heroSubtitle,
+                              style: GoogleFonts.poppins(
+                                fontSize: 17,
+                                color: Colors.white.withOpacity(0.85),
+                                height: 1.6,
                               ),
-                            ],
-                          ),
-                        ],
+                            ),
+                            const SizedBox(height: 35),
+                            Row(
+                              children: [
+                                ElevatedButton(
+                                  onPressed: onViewWorkPressed,
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.white,
+                                    foregroundColor: const Color(0xFF0066FF),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 35,
+                                      vertical: 24,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(28),
+                                    ),
+                                    elevation: 0,
+                                  ),
+                                  child: Text(
+                                    "View My Work",
+                                    style: GoogleFonts.poppins(
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 18),
+                                OutlinedButton(
+                                  onPressed: letsBuildTogether,
+                                  style: OutlinedButton.styleFrom(
+                                    side: const BorderSide(
+                                      color: Colors.white,
+                                      width: 2,
+                                    ),
+                                    foregroundColor: Colors.white,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 38,
+                                      vertical: 24,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(28),
+                                    ),
+                                  ),
+                                  child: Text(
+                                    "Let's Build Together",
+                                    style: GoogleFonts.poppins(
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                    SizedBox(width: screenWidth * 0.09),
+                    const SizedBox(width: 48),
+                    Expanded(
+                      flex: 32,
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxHeight: screenHeight * 0.72,
+                          ),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(20),
+                            child: Image.asset(
+                              "assets/images/images.png",
+                              width: double.infinity,
+                              fit: BoxFit.contain,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -1217,9 +978,16 @@ class _HomelargeDesktop extends StatelessWidget {
     );
   }
 
-  Widget _headerText(String text, Color color, double size, double height) {
+  Widget _headerText(
+    String text,
+    Color color,
+    double size,
+    double height, {
+    TextAlign textAlign = TextAlign.center,
+  }) {
     return Text(
       text,
+      textAlign: textAlign,
       style: GoogleFonts.poppins(
         fontSize: size,
         fontWeight: FontWeight.bold,

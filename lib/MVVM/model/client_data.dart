@@ -1,12 +1,10 @@
-import 'dart:ui';
-
 class ClientData {
-  // COMPLETED PROJECT STATIC DATA
-  static const int totalProjects = 20;
-  static const int satisfaction = 100;
-  static const String support = "24/7";
+  // VERIFIED EXPERIENCE HIGHLIGHTS
+  static const String appContributions = "65+";
+  static const String experienceYears = "1.6 yrs";
+  static const String platforms = "Android & iOS";
 
-  // CLIENT LOGOS
+  // CLIENT LOGOS (verified assets in assets/client_logs/)
   static final List<Map<String, dynamic>> clients = [
     {
       "name": "Career Maker",
@@ -48,7 +46,6 @@ class ClientData {
       "name": "PARAMBADAN",
       "logo": "assets/client_logs/PARAMBADAN.png",
     },
-
     {
       "name": "PHOENIX",
       "logo": "assets/client_logs/PHOENIX.png",
@@ -62,14 +59,9 @@ class ClientData {
       "logo": "assets/client_logs/RENEWED.png",
     },
     {
-      "name": "MY EXAM WINNER",
-      "logo": "assets/client_logs/MY_EXAM_WINNER.png",
-    },
-    {
       "name": "SKIL VERSITY",
       "logo": "assets/client_logs/SKIL_VERSITY.png",
     },
-
     {
       "name": "SKILLAGE",
       "logo": "assets/client_logs/SKILLAGE.png",
